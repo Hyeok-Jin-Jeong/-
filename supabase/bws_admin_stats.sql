@@ -3,6 +3,7 @@
 --   playActive  실제 플레이(접속 신호) 기준 활성 계정 수. 신호 기록은 2026-11-26 부터.
 --   funnel      방문 기기 → 2분 이상 플레이한 기기 → 로그인한 기기 (최근 30일, 신호 기록 시작일 이후)
 --   cohorts     가입일별 다음 날 / 7일 안 재방문(플레이) 계정 수
+-- 2026-11-30 users[].lastSeen: 계정의 마지막 접속 신호 시각(화면이 보이는 동안 2분마다, 오차 최대 2분). bws_last_seen.sql 먼저.
 --   users[].playDays  플레이한 날 수
 create or replace function public.bws_admin_stats(p_key text)
  returns json
@@ -33,14 +34,14 @@ begin
   ),
   life_n as (select user_id, count(*) as lives, count(*) filter (where retired) as retired from lives group by user_id),
   rank_n as (select user_id, count(*) as ranked from public.bws_players group by user_id),
-  play_n as (select user_id, sum(pings) * 2 as minutes, coalesce(sum(pings) filter (where day > v_today - 7), 0) * 2 as minutes7, max(day) as last_play_day,
+  play_n as (select user_id, sum(pings) * 2 as minutes, coalesce(sum(pings) filter (where day > v_today - 7), 0) * 2 as minutes7, max(day) as last_play_day, max(last_at) as last_seen,
                count(distinct day) filter (where pings > 0) as play_days
              from public.bws_presence_days where user_id is not null group by user_id),
   pd as materialized (select d.user_id, d.day from public.bws_presence_days d join acc a on a.id = d.user_id where d.pings > 0),
   per_user as materialized (
     select a.id, a.created_at, a.last_sign_in_at, p.nickname,
       coalesce(ln.lives, 0) as lives, coalesce(ln.retired, 0) as retired, coalesce(rn.ranked, 0) as ranked,
-      s.bytes, s.updated_at as synced_at, pn.minutes, pn.minutes7, pn.last_play_day, pn.play_days
+      s.bytes, s.updated_at as synced_at, pn.minutes, pn.minutes7, pn.last_play_day, pn.play_days, pn.last_seen
     from acc a
     left join public.bws_profiles p on p.user_id = a.id
     left join public.bws_saves s on s.user_id = a.id
@@ -134,7 +135,7 @@ begin
         select json_agg(json_build_object('name', p.name, 'nickname', pr.nickname, 'difficulty', p.difficulty, 'score', p.score, 'grade', p.grade, 'war', p.war, 'posText', p.pos_text, 'at', p.verified_at) order by p.verified_at desc)
         from (select * from public.bws_players order by verified_at desc limit 15) p left join public.bws_profiles pr on pr.user_id = p.user_id), '[]'::json)),
     'users', coalesce((
-      select json_agg(json_build_object('nickname', u.nickname, 'createdAt', u.created_at, 'lastSignIn', u.last_sign_in_at, 'lives', u.lives, 'retired', u.retired, 'ranked', u.ranked, 'bytes', u.bytes, 'syncedAt', u.synced_at, 'minutes', coalesce(u.minutes, 0), 'minutes7', coalesce(u.minutes7, 0), 'lastPlayDay', u.last_play_day, 'playDays', coalesce(u.play_days, 0)) order by u.last_sign_in_at desc nulls last)
+      select json_agg(json_build_object('nickname', u.nickname, 'createdAt', u.created_at, 'lastSignIn', u.last_sign_in_at, 'lastSeen', u.last_seen, 'lives', u.lives, 'retired', u.retired, 'ranked', u.ranked, 'bytes', u.bytes, 'syncedAt', u.synced_at, 'minutes', coalesce(u.minutes, 0), 'minutes7', coalesce(u.minutes7, 0), 'lastPlayDay', u.last_play_day, 'playDays', coalesce(u.play_days, 0)) order by u.last_sign_in_at desc nulls last)
       from (select * from per_user order by last_sign_in_at desc nulls last limit 200) u), '[]'::json)
   ) into v;
   return v;

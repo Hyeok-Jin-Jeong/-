@@ -378,7 +378,8 @@
   var U_COLS = [
     ['nickname', '닉네임', false, function (u) { return esc(u.nickname || '(닉네임 없음)'); }],
     ['createdAt', '가입', false, function (u) { return when(u.createdAt); }],
-    ['lastSignIn', '마지막 접속', false, function (u) { return when(u.lastSignIn); }],
+    ['lastSignIn', '마지막 로그인', false, function (u) { return when(u.lastSignIn); }],
+    ['lastSeen', '마지막 접속', false, function (u) { return when(u.lastSeen); }],
     ['lives', '선수', true, function (u) { return num(u.lives); }],
     ['retired', '은퇴', true, function (u) { return num(u.retired); }],
     ['ranked', '순위', true, function (u) { return num(u.ranked); }],
@@ -522,7 +523,7 @@
       byDifficulty: { easy: 102, normal: 90, real: 33, reality: 8 }, byPos: { SP: 61, SS: 33, CF: 28, C: 19, RP: 22, '1B': 15, '2B': 18, '3B': 17, LF: 9, RF: 11 }, byLeague: { HS: 40, KBO: 101, NPB: 27, MLB: 46, UNIV: 12, IND: 7 },
       ranking: { players: 54, claims: 140, byDifficulty: { easy: 30, normal: 19, real: 5 }, byGrade: { 'S+': 2, S: 6, 'A+': 9, A: 14, B: 15, C: 8 },
         top: { easy: { name: '시험선수', nickname: '시험닉', score: 1210.5, grade: 'S+', posText: '유격수' }, normal: { name: '보통왕', nickname: null, score: 902.1, grade: 'S', posText: '선발투수' }, real: { name: '어려움왕', nickname: '닉', score: 640, grade: 'A', posText: '포수' } }, recent: [{ name: '시험선수', nickname: '시험닉', difficulty: 'normal', score: 812.4, grade: 'A', war: 41.2, posText: '유격수', at: new Date().toISOString() }] },
-      users: [{ nickname: '시험닉', createdAt: new Date(t - 5 * 864e5).toISOString(), lastSignIn: new Date().toISOString(), lives: 4, retired: 2, ranked: 1, bytes: 182000, syncedAt: new Date().toISOString(), minutes: 754, minutes7: 96, lastPlayDay: '2026-11-26', playDays: 4 }, { nickname: '가나다', createdAt: new Date(t - 9 * 864e5).toISOString(), lastSignIn: new Date(t - 3 * 864e5).toISOString(), lives: 9, retired: 5, ranked: 6, bytes: 402000, syncedAt: new Date(t - 3 * 864e5).toISOString(), minutes: 1320, minutes7: 0, lastPlayDay: '2026-11-25', playDays: 2 }, { nickname: null, createdAt: new Date(t - 2 * 864e5).toISOString(), lastSignIn: new Date(t - 864e5).toISOString(), lives: 1, retired: 0, ranked: 0, bytes: 41000, syncedAt: null }] };
+      users: [{ nickname: '시험닉', createdAt: new Date(t - 5 * 864e5).toISOString(), lastSignIn: new Date(t - 2 * 864e5).toISOString(), lastSeen: new Date(t - 6e5).toISOString(), lives: 4, retired: 2, ranked: 1, bytes: 182000, syncedAt: new Date().toISOString(), minutes: 754, minutes7: 96, lastPlayDay: '2026-11-26', playDays: 4 }, { nickname: '가나다', createdAt: new Date(t - 9 * 864e5).toISOString(), lastSignIn: new Date(t - 3 * 864e5).toISOString(), lives: 9, retired: 5, ranked: 6, bytes: 402000, syncedAt: new Date(t - 3 * 864e5).toISOString(), minutes: 1320, minutes7: 0, lastPlayDay: '2026-11-25', playDays: 2 }, { nickname: null, createdAt: new Date(t - 2 * 864e5).toISOString(), lastSignIn: new Date(t - 864e5).toISOString(), lives: 1, retired: 0, ranked: 0, bytes: 41000, syncedAt: null }] };
   }
 
 
