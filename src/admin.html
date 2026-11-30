@@ -52,6 +52,13 @@
     .hbar .fill { height: 10px; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 2px; }
     .hbar .n { text-align: right; font-variant-numeric: tabular-nums; }
     .empty { color: var(--ink-3); font-size: 13px; }
+    /* 2026-11-30 가입 흐름 · 가입일별 재방문 · 가입자 목록 정렬 */
+    .funnel .hbar { grid-template-columns: 140px 1fr 92px; }
+    .funnel .hbar .n small { color: var(--ink-3); font-size: 11.5px; margin-left: 4px; }
+    .muted { color: var(--ink-3); }
+    th button.sort { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; border-radius: 0; cursor: pointer; }
+    th button.sort[aria-sort] { color: var(--ink); }
+    th button.sort .arr { margin-left: 2px; }
     .tbl { overflow-x: auto; }
     table { border-collapse: collapse; width: 100%; font-size: 13px; }
     th { text-align: left; color: var(--ink-3); font-weight: 600; font-size: 12px; padding: 6px 10px 6px 0; white-space: nowrap; }
@@ -334,9 +341,98 @@
     }).join('') + '</div>';
   }
 
+  var playTime = function (m) { if (m == null || !m) return '-'; return m < 60 ? num(m) + '분' : (m / 60).toFixed(m < 600 ? 1 : 0) + '시간'; };
+  var dayPlus = function (d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); };
+  var kstDay = function (t) { return new Date((t ? Date.parse(t) : Date.now()) + 9 * 36e5).toISOString().slice(0, 10); };
+
+  // 방문 기기 → 2분 이상 플레이한 기기 → 로그인한 기기. 막대 길이는 방문 기기 대비, 괄호는 바로 앞 단계 대비
+  function funnelHtml(F) {
+    var steps = [['방문 기기', F.visitors], ['2분 이상 플레이', F.played], ['로그인한 기기', F.login]];
+    var top = Math.max(1, Number(F.visitors) || 0);
+    return '<section><h2>방문에서 로그인까지</h2><div class="hbars funnel">' + steps.map(function (x, i) {
+      var v = Number(x[1]) || 0, prev = i ? Number(steps[i - 1][1]) || 0 : 0;
+      return '<div class="hbar" title="' + esc(x[0]) + ' ' + num(v) + '"><span class="lab">' + esc(x[0]) + '</span><span class="track"><span class="fill" style="display:block;width:' + (v / top * 100) + '%"></span></span><span class="n">' + num(v) + (i ? '<small>' + pct(v, prev) + '</small>' : '') + '</span></div>';
+    }).join('') + '</div><p class="note"><span>' + esc(F.since || '-') + '부터 센 기기 수예요(최근 30일 안). 괄호는 바로 앞 단계 대비예요.</span><span>로그인한 기기에는 원래 가입해 있던 사람도 들어가요.</span></p></section>';
+  }
+
+  // 가입일별로 다음 날, 가입 뒤 7일 안에 한 번이라도 플레이한 계정 수. 플레이 기록 시작일(since) 전 칸은 「기록 전」, 아직 7일이 안 지난 칸은 「진행 중」
+  function cohortHtml(rows, since, at) {
+    if (!rows.length) return '<section><h2>가입일별 재방문</h2><p class="empty">최근 30일 가입이 없어요.</p></section>';
+    var today = kstDay(at);
+    var cell = function (v, n, from, to) {
+      if (!since || to < since) return '<td class="num muted">기록 전</td>';
+      if (from > today) return '<td class="num muted">아직</td>';
+      var tag = from < since ? ' · 일부' : to >= today ? ' · 진행 중' : '';
+      return '<td class="num">' + num(v) + '명 (' + pct(v, n) + ')' + (tag ? '<span class="muted">' + tag + '</span>' : '') + '</td>';
+    };
+    return '<section><h2>가입일별 재방문</h2><div class="tbl"><table><thead><tr><th>가입일</th><th class="num">가입</th><th class="num">다음 날</th><th class="num">7일 안</th></tr></thead><tbody>'
+      + rows.slice().reverse().map(function (r) {
+        return '<tr><td>' + esc(String(r.day).slice(5).replace('-', '/')) + '</td><td class="num">' + num(r.n) + '</td>'
+          + cell(r.d1, r.n, dayPlus(r.day, 1), dayPlus(r.day, 1)) + cell(r.w1, r.n, dayPlus(r.day, 1), dayPlus(r.day, 7)) + '</tr>';
+      }).join('')
+      + '</tbody></table></div><p class="note"><span>가입한 다음 날부터 그 날짜에 게임 화면을 연 계정 수예요(한국 시간).</span><span>「일부」는 플레이 기록(' + esc(since || '-') + '부터)이 그 기간을 다 덮지 못해 실제보다 적게 나올 수 있어요.</span></p></section>';
+  }
+
+  // 가입자 목록: 검색·거르기·정렬 상태는 새로고침해도 이 화면 안에서 유지
+  var UL = { q: '', f: 'all', sort: 'lastSignIn', desc: true, rows: [] };
+  var U_COLS = [
+    ['nickname', '닉네임', false, function (u) { return esc(u.nickname || '(닉네임 없음)'); }],
+    ['createdAt', '가입', false, function (u) { return when(u.createdAt); }],
+    ['lastSignIn', '마지막 접속', false, function (u) { return when(u.lastSignIn); }],
+    ['lives', '선수', true, function (u) { return num(u.lives); }],
+    ['retired', '은퇴', true, function (u) { return num(u.retired); }],
+    ['ranked', '순위', true, function (u) { return num(u.ranked); }],
+    ['bytes', '저장', true, function (u) { return bytes(u.bytes); }],
+    ['syncedAt', '마지막 저장', false, function (u) { return when(u.syncedAt); }],
+    ['minutes', '누적 접속', true, function (u) { return playTime(u.minutes); }],
+    ['minutes7', '최근 7일', true, function (u) { return playTime(u.minutes7); }],
+    ['playDays', '플레이한 날', true, function (u) { return u.playDays == null ? '-' : num(u.playDays) + '일'; }],
+    ['lastPlayDay', '마지막 플레이', false, function (u) { return esc(u.lastPlayDay || '-'); }]
+  ];
+  var U_FILTERS = [
+    ['all', '전체', function () { return true; }],
+    ['new7', '최근 7일 가입', function (u) { return u.createdAt && Date.now() - Date.parse(u.createdAt) < 7 * 864e5; }],
+    ['idle7', '최근 7일 플레이 없음', function (u) { return !u.minutes7; }],
+    ['noplay', '플레이 기록 없음', function (u) { return !u.minutes && !u.playDays; }],
+    ['nonick', '닉네임 없음', function (u) { return !u.nickname; }]
+  ];
+  function renderUsers() {
+    var body = $('#u-body'); if (!body) return;
+    var q = UL.q.trim().toLowerCase(), f = (U_FILTERS.filter(function (x) { return x[0] === UL.f; })[0] || U_FILTERS[0])[2];
+    var k = UL.sort, numeric = U_COLS.some(function (c) { return c[0] === k && c[2]; });
+    var rows = UL.rows.filter(function (u) { return f(u) && (!q || String(u.nickname || '').toLowerCase().indexOf(q) >= 0); });
+    rows.sort(function (a, b) {
+      var x = a[k], y = b[k];
+      if (x == null || x === '') return y == null || y === '' ? 0 : 1; // 빈 값은 방향과 관계없이 맨 아래
+      if (y == null || y === '') return -1;
+      var c = numeric ? Number(x) - Number(y) : String(x).localeCompare(String(y), 'ko');
+      return UL.desc ? -c : c;
+    });
+    body.innerHTML = rows.length ? rows.map(function (u) { return '<tr>' + U_COLS.map(function (c) { return '<td' + (c[2] ? ' class="num"' : '') + '>' + c[3](u) + '</td>'; }).join('') + '</tr>'; }).join('')
+      : '<tr><td colspan="' + U_COLS.length + '" class="empty">조건에 맞는 가입자가 없어요.</td></tr>';
+    $('#u-sum').innerHTML = '<b>' + num(rows.length) + '</b>명 보임';
+    Array.prototype.forEach.call(document.querySelectorAll('th button.sort'), function (b) {
+      var on = b.getAttribute('data-sort') === k;
+      if (on) b.setAttribute('aria-sort', UL.desc ? 'descending' : 'ascending'); else b.removeAttribute('aria-sort');
+      b.querySelector('.arr').textContent = on ? (UL.desc ? '↓' : '↑') : '';
+    });
+  }
+  function wireUsers(users) {
+    UL.rows = users;
+    if (!$('#u-body')) return;
+    $('#u-q').oninput = function () { UL.q = this.value; renderUsers(); };
+    $('#u-f').onchange = function () { UL.f = this.value; renderUsers(); };
+    Array.prototype.forEach.call(document.querySelectorAll('th button.sort'), function (b) {
+      b.onclick = function () { var k = b.getAttribute('data-sort'); if (UL.sort === k) UL.desc = !UL.desc; else { UL.sort = k; UL.desc = !/^nickname$/.test(k); } renderUsers(); };
+    });
+    renderUsers();
+  }
+
   function draw(s, demo, meta) {
     var A = s.accounts || {}, V = s.saves || {}, R = s.ranking || {}, W = s.visits || {}, days = s.signupsByDay || [];
     var playing = V.playing != null ? V.playing : Math.max(0, (V.lives || 0) - (V.retired || 0));
+    // 2026-11-30 가입자 현황 고도화: playActive·funnel·cohorts·users[].playDays. 집계 함수에 없으면(예전) 그 칸은 건너뛴다
+    var PA = s.playActive, FN = s.funnel, CO = s.cohorts;
     var h = '';
     // 2026-11-26 실시간 접속: 최근 5분 안에 신호를 보낸 기기, 오늘 시마다 접속 기기(한국 시간). 집계 함수에 live 가 없으면(예전) 건너뛴다
     var LV = s.live;
@@ -361,13 +457,15 @@
       + '<section><h2>최근 30일 선수 만들기</h2>' + dayChart('c-cre', days, 'creates') + '</section></div>';
     h += '<section><h2>가입 · 저장 · 순위</h2><div class="tiles">'
       + tile('가입 계정', num(A.total), '오늘 ' + num(A.today) + '명 가입')
-      + tile('최근 7일 접속', num(A.active7), '하루 ' + num(A.active1) + ' · 30일 ' + num(A.active30))
+      + (PA ? tile('최근 7일 플레이', num(PA.d7), '오늘 ' + num(PA.today) + ' · 30일 ' + num(PA.d30) + ' · 로그인 기준 7일 ' + num(A.active7))
+        : tile('최근 7일 접속', num(A.active7), '하루 ' + num(A.active1) + ' · 30일 ' + num(A.active30)))
       + tile('닉네임 정한 계정', num(A.nickname))
       + tile('저장 동기화 계정', num(V.accounts), '24시간 안에 저장 ' + num(V.synced24h))
       + tile('계정에 저장된 선수', num(V.lives), '진행 중 ' + num(playing) + ' · 은퇴 ' + num(V.retired) + ' · 시즌 ' + num(V.seasons))
       + tile('순위 등록 선수', num(R.players), '계정 연결 ' + num(R.claims))
       + tile('저장 용량', bytes(V.bytes))
-      + '</div><p class="note"><span>이 칸은 구글로 로그인한 계정만 세요.</span></p></section>';
+      + '</div><p class="note"><span>이 칸은 구글로 로그인한 계정만 세요.</span>' + (PA ? '<span>플레이는 게임 화면이 보이는 동안 오는 접속 신호로 세요(' + esc(PA.since || '-') + '부터 기록).</span>' : '') + '</p></section>';
+    if (FN || CO) h += '<div class="grid2" style="margin-bottom:14px">' + (FN ? funnelHtml(FN) : '') + (CO ? cohortHtml(CO, PA && PA.since, s.at) : '') + '</div>';
     h += '<div class="grid2"><section><h2>최근 30일 가입</h2>' + dayChart('c-sign', days, 'signups') + '</section>'
       + '<section><h2>최근 30일 마지막 접속일</h2>' + dayChart('c-act', days, 'active') + '<p class="note"><span>계정마다 가장 마지막으로 로그인한 날에만 셉니다.</span></p></section></div>';
     h += '<div class="grid2" style="margin-top:14px"><section><h2>저장된 선수 · 난이도</h2>' + hbars(fill(s.byDifficulty, DIFF_ORDER), DIFF) + '</section>'
@@ -382,15 +480,20 @@
       + '</tbody></table></div></section>';
     var users = s.users || [];
     // 2026-11-26 계정별 접속 시간: 화면이 보이는 동안 2분마다 오는 접속 신호 수 × 2분. 로그인해 기기가 계정과 이어진 뒤부터 센다(그 전 기록은 없음)
-    var playTime = function (m) { if (m == null || !m) return '-'; return m < 60 ? num(m) + '분' : (m / 60).toFixed(m < 600 ? 1 : 0) + '시간'; };
-    h += '<section style="margin-top:14px"><h2>가입자 ' + num(users.length) + '명 (최근 접속 순, 최대 200)</h2>' + (users.length ? '<div class="tbl"><table><thead><tr><th>닉네임</th><th>가입</th><th>마지막 접속</th><th class="num">선수</th><th class="num">은퇴</th><th class="num">순위</th><th class="num">저장</th><th>마지막 저장</th><th class="num">누적 접속</th><th class="num">최근 7일</th><th>마지막 플레이</th></tr></thead><tbody>'
-      + users.map(function (u) { return '<tr><td>' + esc(u.nickname || '(닉네임 없음)') + '</td><td>' + when(u.createdAt) + '</td><td>' + when(u.lastSignIn) + '</td><td class="num">' + num(u.lives) + '</td><td class="num">' + num(u.retired) + '</td><td class="num">' + num(u.ranked) + '</td><td class="num">' + bytes(u.bytes) + '</td><td>' + when(u.syncedAt) + '</td><td class="num">' + playTime(u.minutes) + '</td><td class="num">' + playTime(u.minutes7) + '</td><td>' + esc(u.lastPlayDay || '-') + '</td></tr>'; }).join('')
-      + '</tbody></table></div>' : '<p class="empty">아직 가입자가 없어요.</p>') + '</section>';
+    // 2026-11-30 목록 검색·정렬·필터: 받은 200명 안에서 브라우저가 거른다(서버 다시 부르지 않음). 머리글을 누르면 정렬, 한 번 더 누르면 반대로
+    h += '<section style="margin-top:14px"><h2>가입자 ' + num(users.length) + '명 (최대 200)</h2>' + (users.length
+      ? '<div class="ar-bar"><input type="search" id="u-q" placeholder="닉네임 찾기" value="' + esc(UL.q) + '" /><select id="u-f" aria-label="가입자 거르기">'
+        + U_FILTERS.map(function (f) { return '<option value="' + f[0] + '"' + (UL.f === f[0] ? ' selected' : '') + '>' + esc(f[1]) + '</option>'; }).join('')
+        + '</select><span class="ar-sum" id="u-sum"></span></div><div class="tbl"><table><thead><tr>'
+        + U_COLS.map(function (c) { return '<th' + (c[2] ? ' class="num"' : '') + '><button class="sort" data-sort="' + c[0] + '">' + esc(c[1]) + '<span class="arr"></span></button></th>'; }).join('')
+        + '</tr></thead><tbody id="u-body"></tbody></table></div>'
+      : '<p class="empty">아직 가입자가 없어요.</p>') + '</section>';
     var rec = R.recent || [];
     h += '<section><h2>최근 순위 등록</h2>' + (rec.length ? '<div class="tbl"><table><thead><tr><th>선수</th><th>닉네임</th><th>난이도</th><th>포지션</th><th class="num">점수</th><th>등급</th><th class="num">WAR</th><th>등록</th></tr></thead><tbody>'
       + rec.map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.nickname || '-') + '</td><td>' + esc(DIFF[r.difficulty] || r.difficulty) + '</td><td>' + esc(r.posText || '-') + '</td><td class="num">' + esc(r.score) + '</td><td>' + esc(r.grade || '-') + '</td><td class="num">' + esc(r.war) + '</td><td>' + when(r.at) + '</td></tr>'; }).join('')
       + '</tbody></table></div>' : '<p class="empty">아직 순위에 올린 선수가 없어요.</p>') + '</section>';
     $('#out').innerHTML = h;
+    wireUsers(users);
     if (LV) wireChart('c-live', (LV.hours || []).map(function (n, i) { return { day: 'hour-' + (i < 10 ? '0' : '') + i + '시', live: n || 0 }; }), '접속 기기');
     wireChart('c-vis', days, '방문 기기');
     wireChart('c-cre', days, '선수 만들기');
@@ -411,11 +514,14 @@
     var days = [], t = Date.now();
     for (var i = 29; i >= 0; i--) { var d = new Date(t - i * 864e5); days.push({ day: d.toISOString().slice(0, 10), signups: Math.max(0, Math.round(3 + 3 * Math.sin(i / 3) + (i < 5 ? 4 : 0))), active: Math.round(5 + 4 * Math.cos(i / 4)), visitors: Math.round(40 + 25 * Math.sin(i / 5) + (i < 4 ? 30 : 0)), creates: Math.round(12 + 8 * Math.cos(i / 3)) }); }
     return { at: new Date().toISOString(), live: { now5: 6, now5Mobile: 4, now5Desktop: 2, today: 58, hours: [3, 1, 0, 0, 0, 1, 2, 4, 6, 5, 4, 7, 9, 6, 5, 7, 8, 10, 12, 14, 11, 9, 6, 4] }, visits: { today: 71, newToday: 23, d7: 402, prev7: 351, d30: 1288, all: 1540, mobile30: 921, desktop30: 367, creates: 812, retires: 233 }, accounts: { total: 128, nickname: 96, active1: 14, active7: 61, active30: 118, today: 7 }, signupsByDay: days,
+      playActive: { today: 12, d7: 58, d30: 104, since: new Date(t - 4 * 864e5).toISOString().slice(0, 10) },
+      funnel: { since: new Date(t - 4 * 864e5).toISOString().slice(0, 10), visitors: 402, played: 271, login: 63 },
+      cohorts: [8, 6, 5, 4, 3, 2, 1, 0].map(function (i) { var n = 3 + (i % 4); return { day: new Date(t - i * 864e5).toISOString().slice(0, 10), n: n, d1: Math.min(n, i % 3), w1: Math.min(n, 1 + (i % 3)) }; }),
       saves: { accounts: 88, bytes: 12873000, lives: 233, retired: 71, playing: 162, seasons: 2410, synced24h: 19 },
       byDifficulty: { easy: 102, normal: 90, real: 33, reality: 8 }, byPos: { SP: 61, SS: 33, CF: 28, C: 19, RP: 22, '1B': 15, '2B': 18, '3B': 17, LF: 9, RF: 11 }, byLeague: { HS: 40, KBO: 101, NPB: 27, MLB: 46, UNIV: 12, IND: 7 },
       ranking: { players: 54, claims: 140, byDifficulty: { easy: 30, normal: 19, real: 5 }, byGrade: { 'S+': 2, S: 6, 'A+': 9, A: 14, B: 15, C: 8 },
         top: { easy: { name: '시험선수', nickname: '시험닉', score: 1210.5, grade: 'S+', posText: '유격수' }, normal: { name: '보통왕', nickname: null, score: 902.1, grade: 'S', posText: '선발투수' }, real: { name: '어려움왕', nickname: '닉', score: 640, grade: 'A', posText: '포수' } }, recent: [{ name: '시험선수', nickname: '시험닉', difficulty: 'normal', score: 812.4, grade: 'A', war: 41.2, posText: '유격수', at: new Date().toISOString() }] },
-      users: [{ nickname: '시험닉', createdAt: new Date(t - 5 * 864e5).toISOString(), lastSignIn: new Date().toISOString(), lives: 4, retired: 2, ranked: 1, bytes: 182000, syncedAt: new Date().toISOString(), minutes: 754, minutes7: 96, lastPlayDay: '2026-11-26' }, { nickname: null, createdAt: new Date(t - 2 * 864e5).toISOString(), lastSignIn: new Date(t - 864e5).toISOString(), lives: 1, retired: 0, ranked: 0, bytes: 41000, syncedAt: null }] };
+      users: [{ nickname: '시험닉', createdAt: new Date(t - 5 * 864e5).toISOString(), lastSignIn: new Date().toISOString(), lives: 4, retired: 2, ranked: 1, bytes: 182000, syncedAt: new Date().toISOString(), minutes: 754, minutes7: 96, lastPlayDay: '2026-11-26', playDays: 4 }, { nickname: '가나다', createdAt: new Date(t - 9 * 864e5).toISOString(), lastSignIn: new Date(t - 3 * 864e5).toISOString(), lives: 9, retired: 5, ranked: 6, bytes: 402000, syncedAt: new Date(t - 3 * 864e5).toISOString(), minutes: 1320, minutes7: 0, lastPlayDay: '2026-11-25', playDays: 2 }, { nickname: null, createdAt: new Date(t - 2 * 864e5).toISOString(), lastSignIn: new Date(t - 864e5).toISOString(), lives: 1, retired: 0, ranked: 0, bytes: 41000, syncedAt: null }] };
   }
 
 
