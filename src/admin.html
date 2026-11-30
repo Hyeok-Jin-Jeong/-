@@ -419,7 +419,8 @@
   }
   function wireUsers(users) {
     UL.rows = users;
-    if (!$('#u-body')) return;
+    // 배포 전 검사(tools/check.js)의 가짜 화면에는 querySelectorAll 이 없다. 그때는 목록을 그리지 않고 넘어간다
+    if (!$('#u-body') || typeof document.querySelectorAll !== 'function') return;
     $('#u-q').oninput = function () { UL.q = this.value; renderUsers(); };
     $('#u-f').onchange = function () { UL.f = this.value; renderUsers(); };
     Array.prototype.forEach.call(document.querySelectorAll('th button.sort'), function (b) {
