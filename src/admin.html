@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>운영 현황 · 방구석 야구선수</title>
+  <link rel="icon" href="/assets/favicon-32.png" />
+  <script src="/js/version.js"></script>
+  <style>
+    :root {
+      --bg: #f3efe4; --surface: #fffdf8; --surface-2: #ebe5d6; --ink: #17251d; --ink-2: #536158; --ink-3: #7d887f; --line: #ddd6c4;
+      --bar: #a8780a; --bar-soft: #e9dcb6; --accent: #1f6b45; --bad: #b3262f;
+      --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme='light']) { --bg: #0d1511; --surface: #16211b; --surface-2: #1c2a22; --ink: #e8efe9; --ink-2: #a7b5ab; --ink-3: #74847a; --line: #26362d; --bar: #e6b84a; --bar-soft: #3a3117; --accent: #4fbf85; --bad: #ff6b76; }
+    }
+    :root[data-theme='dark'] { --bg: #0d1511; --surface: #16211b; --surface-2: #1c2a22; --ink: #e8efe9; --ink-2: #a7b5ab; --ink-3: #74847a; --line: #26362d; --bar: #e6b84a; --bar-soft: #3a3117; --accent: #4fbf85; --bad: #ff6b76; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.55; word-break: keep-all; }
+    main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+    header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    h1 { font-size: 22px; margin: 0; letter-spacing: -0.02em; }
+    .when { color: var(--ink-3); font-size: 12px; margin-top: 4px; }
+    .when button.small { font-size: 12px; padding: 3px 10px; margin-left: 6px; }
+    .when .ver { color: var(--ink-2); font-weight: 700; }
+    .up { color: var(--accent); } .down { color: var(--bad); }
+    button { font: inherit; font-weight: 700; color: var(--bg); background: var(--ink); border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+    button.ghost { color: var(--ink); background: var(--surface-2); }
+    h2 { font-size: 15px; margin: 0 0 12px; color: var(--ink-2); font-weight: 700; }
+    section { background: var(--surface); border-radius: 12px; padding: 18px 18px 16px; margin-bottom: 14px; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 6px 18px; }
+    .tile .k { color: var(--ink-2); font-size: 12px; }
+    .tile .v { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .tile .s { color: var(--ink-3); font-size: 12px; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .grid2 > section { margin-bottom: 0; }
+    .chart { position: relative; }
+    .chart svg { width: 100%; height: 150px; display: block; overflow: visible; }
+    .chart .ax { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 11px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .chart .top { position: absolute; left: 0; top: -2px; color: var(--ink-3); font-size: 11px; }
+    .chart rect.hit { fill: transparent; }
+    .chart rect.bar { fill: var(--bar); }
+    .chart .base { stroke: var(--line); stroke-width: 1; }
+    .chart .grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; }
+    .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -110%); display: none; }
+    .hbars { display: grid; gap: 6px; }
+    .hbar { display: grid; grid-template-columns: 84px 1fr 40px; align-items: center; gap: 8px; font-size: 13px; }
+    .hbar .lab { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hbar .track { height: 10px; }
+    .hbar .fill { height: 10px; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 2px; }
+    .hbar .n { text-align: right; font-variant-numeric: tabular-nums; }
+    .empty { color: var(--ink-3); font-size: 13px; }
+    .tbl { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th { text-align: left; color: var(--ink-3); font-weight: 600; font-size: 12px; padding: 6px 10px 6px 0; white-space: nowrap; }
+    td { padding: 7px 10px 7px 0; border-top: 1px solid var(--line); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td.num, th.num { text-align: right; }
+    .note { color: var(--ink-3); font-size: 12px; margin: 6px 0 0; }
+    .note span { display: block; }
+    .err { color: var(--bad); font-weight: 700; }
+    .key { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .key input { font: inherit; padding: 8px 10px; border-radius: 8px; border: 0; background: var(--surface-2); color: var(--ink); min-width: 240px; }
+    .demo { color: var(--bad); font-weight: 700; }
+    /* 탭 (2026-11-24): 운영 현황 · 공지사항. 선 없이 면(채움)으로 고른 탭을 보인다 */
+    .tabs { display: flex; gap: 4px; padding: 4px; margin: 0 0 16px; background: var(--surface-2); border-radius: 12px; width: fit-content; max-width: 100%; }
+    .tabs [role=tab] { color: var(--ink-2); background: transparent; font-size: 15px; padding: 9px 20px; border-radius: 9px; white-space: nowrap; }
+    .tabs [role=tab][aria-selected=true] { color: var(--ink); background: var(--surface); }
+    .tabs [role=tab]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .tabs .cnt { color: var(--bad); margin-left: 6px; font-variant-numeric: tabular-nums; }
+    [hidden] { display: none !important; }
+    /* 공지사항 탭 (2026-11-23, 가독성 손질 2026-11-24): 글자 15px·줄 간격 넉넉히, 상태는 색 글자 */
+    .nt { font-size: 15px; line-height: 1.65; }
+    .nt section { padding: 20px 20px 18px; }
+    .nt-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+    .nt-head h2 { margin: 0; font-size: 18px; color: var(--ink); letter-spacing: -0.01em; }
+    .nt-sub { color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .nt-sub b { color: var(--ink); }
+    .nt-filters { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 2px; }
+    .chip { font-size: 13px; padding: 6px 14px; border-radius: 999px; color: var(--ink-2); background: var(--surface-2); }
+    .chip[aria-pressed=true] { color: var(--bg); background: var(--accent); }
+    .nt-group { margin-top: 20px; }
+    .nt-gh { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 4px; padding-left: 6px; }
+    .nt-gh h3 { font-size: 15px; margin: 0; color: var(--ink-2); }
+    .nt-gh .gap { flex: 1; }
+    .nt-row { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 2px; padding: 8px 6px; border-radius: 10px; }
+    .nt-row + .nt-row { margin-top: 2px; }
+    .nt-row:hover { background: var(--surface-2); }
+    .nt-row:has(input:checked) { background: var(--bar-soft); }
+    .nt-row .pick { display: flex; justify-content: center; padding-top: 7px; cursor: pointer; }
+    .nt-row input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; cursor: pointer; }
+    .nt textarea { font: inherit; font-size: 15px; line-height: 1.6; width: 100%; min-width: 0; resize: none; field-sizing: content; min-height: 2.2em; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); overflow-wrap: anywhere; }
+    .nt textarea:focus { background: var(--surface); outline: none; }
+    .nt textarea::placeholder { color: var(--ink-3); }
+    .nt-st { display: flex; gap: 4px 12px; flex-wrap: wrap; padding: 0 8px; font-size: 12.5px; line-height: 1.5; }
+    .st { font-weight: 700; white-space: nowrap; }
+    .st.new { color: var(--bar); }
+    .st.ok { color: var(--accent); }
+    .st.bad { color: var(--bad); }
+    .st.dim { color: var(--ink-3); font-weight: 400; }
+    .nt-own { margin-top: 20px; }
+    .nt-send { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 18px; padding: 14px 16px; background: var(--surface-2); border-radius: 12px; }
+    .nt-send label { color: var(--ink-2); font-size: 14px; display: flex; align-items: center; gap: 8px; }
+    .nt-send input[type=date] { font: inherit; padding: 7px 10px; border: 0; border-radius: 8px; background: var(--surface); color: var(--ink); }
+    .nt-send .gap { flex: 1; }
+    .nt-send #nt-up { padding: 10px 24px; font-size: 15px; }
+    .nt-msg { font-size: 14px; color: var(--accent); font-weight: 700; }
+    .nt-msg.err { color: var(--bad); }
+    .nt .note { font-size: 12.5px; line-height: 1.6; margin-top: 10px; }
+    /* 미리 보기: 메인 화면 공지 칸 모양(날짜 · 「-」 줄) */
+    .pv { background: var(--surface-2); border-radius: 12px; padding: 14px 16px 12px; }
+    .pv-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .pv-title { font-weight: 800; font-size: 15px; }
+    .pv-day { color: var(--ink-3); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pv-new { background: var(--bar-soft); color: var(--bar); font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 6px; }
+    .pv-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+    .pv-items li { position: relative; padding: 0 6px 0 calc(0.95em + 6px); margin-left: -6px; border-radius: 6px; font-size: 14.5px; line-height: 1.55; overflow-wrap: anywhere; }
+    .pv-items li::before { content: '-'; position: absolute; left: 6px; color: var(--ink-3); }
+    .pv-items li.add { background: var(--bar-soft); }
+    /* 올린 공지: 날짜별로 접고 펼친다 */
+    .nt-fold + .nt-fold { margin-top: 2px; }
+    .nt-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-height: 44px; padding: 10px 10px; border-radius: 10px; }
+    .nt-fold > summary::-webkit-details-marker { display: none; }
+    .nt-fold > summary::before { content: '▸'; color: var(--ink-3); font-size: 12px; width: 12px; }
+    .nt-fold[open] > summary::before { content: '▾'; }
+    .nt-fold > summary:hover { background: var(--surface-2); }
+    .nt-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .nt-fold .d { font-weight: 800; font-size: 15px; }
+    .nt-fold .iso { color: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .nt-posted { list-style: none; margin: 0; padding: 0 0 10px 32px; }
+    .nt-posted li { display: flex; gap: 12px; align-items: baseline; padding: 6px 0; }
+    .nt-posted li + li { margin-top: 2px; }
+    .nt-posted .tx { flex: 1; min-width: 0; position: relative; padding-left: 0.95em; overflow-wrap: anywhere; }
+    .nt-posted .tx::before { content: '-'; position: absolute; left: 0; color: var(--ink-3); }
+    button.small { padding: 4px 11px; font-size: 12.5px; }
+    /* 순위 점수 보정 (2026-11-28): 운영 현황 아래 칸. 선 없이 면·여백·글자로 나눈다 */
+    .rs-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 4px; }
+    .rs button[disabled] { opacity: 0.4; cursor: default; }
+    .rs-msg { color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .rs-msg.err { color: var(--bad); font-weight: 700; }
+    .rs-sum { margin: 14px 0 0; font-size: 14px; }
+    .rs-sum b { font-variant-numeric: tabular-nums; }
+    .rs h3 { font-size: 14px; margin: 18px 0 6px; color: var(--ink); }
+    .rs h3 .nt-sub { margin-left: 6px; font-weight: 400; }
+    .rs-skip { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--ink-2); }
+    .rs-skip li { padding: 2px 0; }
+    /* 그림 현황 탭 (2026-11-27): 그림마다 상황·명칭·파일·설명, 고칠 내용을 적어 수정지시서(.md)로 모은다. 선 없이 면·여백으로 나눈다 */
+    .ar { font-size: 14px; line-height: 1.55; }
+    .ar-bar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 6px; }
+    .ar-bar select, .ar-bar input[type=search] { font: inherit; padding: 8px 10px; border: 0; border-radius: 8px; background: var(--surface-2); color: var(--ink); }
+    .ar-bar input[type=search] { flex: 1; min-width: 160px; }
+    .ar-sum { color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .ar-sum b { color: var(--ink); }
+    .ar-fix { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-top: 14px; padding: 12px 14px; background: var(--surface-2); border-radius: 12px; }
+    .ar-fix .gap { flex: 1; }
+    .ar-msg { font-size: 13px; color: var(--accent); font-weight: 700; }
+    .ar-gh { font-size: 16px; color: var(--ink); margin: 22px 0 6px; }
+    .ar-gh .n { color: var(--ink-3); font-weight: 400; font-size: 13px; margin-left: 6px; }
+    .ar-head, .ar-row { display: grid; grid-template-columns: 112px minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1.6fr) minmax(0, 1.4fr); gap: 4px 14px; align-items: start; }
+    .ar-head { color: var(--ink-3); font-size: 12px; font-weight: 700; padding: 0 8px 4px; }
+    .ar-row { padding: 10px 8px; border-radius: 10px; }
+    .ar-row:nth-child(even) { background: var(--surface-2); }
+    .ar-row.has { background: var(--bar-soft); }
+    .ar-pic img { display: block; width: 112px; height: 76px; object-fit: contain; background: var(--surface-2); border-radius: 8px; }
+    .ar-row:nth-child(even) .ar-pic img { background: var(--surface); }
+    .ar-pic .no { display: flex; align-items: center; justify-content: center; width: 112px; height: 76px; border-radius: 8px; background: var(--surface-2); color: var(--bad); font-size: 12px; font-weight: 700; text-align: center; }
+    .ar-file { color: var(--ink-3); font-size: 11.5px; overflow-wrap: anywhere; margin-top: 4px; }
+    .ar-s { color: var(--ink-2); font-size: 13px; }
+    .ar-n { font-weight: 700; }
+    .ar-d { color: var(--ink-2); font-size: 13px; }
+    .ar-row textarea { font: inherit; font-size: 13.5px; line-height: 1.5; width: 100%; resize: vertical; min-height: 3.2em; field-sizing: content; padding: 6px 8px; border: 0; border-radius: 8px; background: var(--surface); color: var(--ink); }
+    .ar-row:nth-child(odd) textarea { background: var(--surface-2); }
+    .ar-row textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+    .ar-more { margin: 12px 0 0; }
+    /* 스폰서 요청 탭 (2026-11-27): 요청마다 면(칠함)으로 나눈다. 처리할 요청은 옅은 금색 면 */
+    .sp-list { display: grid; gap: 6px; }
+    .sp-req { padding: 12px 14px; border-radius: 12px; background: var(--surface-2); display: grid; gap: 4px; }
+    .sp-req.pend { background: var(--bar-soft); }
+    .sp-req-top { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+    .sp-req-top b { font-size: 15px; }
+    .sp-req-body { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: 15px; }
+    .sp-amt { font-weight: 800; font-variant-numeric: tabular-nums; }
+    .sp-req-ph { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+    .sp-ph { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-weight: 700; font-size: 15px; user-select: all; }
+    .sp-sms { font-size: 13px; font-weight: 700; color: var(--accent); padding: 4px 4px; }
+    .sp-req-act { display: flex; gap: 8px; margin-top: 4px; }
+    .sp-grant { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+    .sp-grant input, .sp-grant select { font: inherit; padding: 9px 11px; border: 0; border-radius: 8px; background: var(--surface-2); color: var(--ink); }
+    .sp-grant #sp-g-nick { flex: 1; min-width: 140px; }
+    .sp-grant #sp-g-qty { width: 72px; }
+    .sp-row { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; padding: 9px 8px; border-radius: 10px; font-size: 14px; }
+    .sp-row:nth-child(odd) { background: var(--surface-2); }
+    @media (max-width: 560px) { .sp-req-act button { flex: 1; } .sp-grant select { flex: 1; } }
+    @media (max-width: 860px) {
+      .ar-head { display: none; }
+      .ar-row { grid-template-columns: 96px minmax(0, 1fr); }
+      .ar-pic { grid-row: span 3; }
+      .ar-pic img, .ar-pic .no { width: 96px; height: 66px; }
+      .ar-row textarea { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) {
+      main { padding: 18px 12px 56px; }
+      section, .nt section { padding: 16px 14px 14px; }
+      .tabs { width: 100%; }
+      .tabs [role=tab] { flex: 1; padding: 9px 8px; }
+      .nt-row { grid-template-columns: 30px minmax(0, 1fr); padding: 8px 2px; }
+      .nt-posted { padding-left: 8px; }
+      .nt-send { padding: 12px; }
+      .nt-send .gap { display: none; }
+      .nt-send #nt-up { flex: 1; }
+      .key input { min-width: 0; flex: 1; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>방구석 야구선수 운영 현황</h1><div class="when" id="when">불러오는 중…</div></div>
+    <div><button class="ghost" id="reload">새로고침</button></div>
+  </header>
+  <div id="gate" hidden></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="운영 화면">
+    <button role="tab" id="tab-stats" aria-controls="pane-stats" aria-selected="true">운영 현황</button>
+    <button role="tab" id="tab-notice" aria-controls="pane-notice" aria-selected="false" tabindex="-1">공지사항<span class="cnt" id="tab-notice-n"></span></button>
+    <button role="tab" id="tab-art" aria-controls="pane-art" aria-selected="false" tabindex="-1">그림 현황<span class="cnt" id="tab-art-n"></span></button>
+    <button role="tab" id="tab-sponsor" aria-controls="pane-sponsor" aria-selected="false" tabindex="-1">스폰서 요청<span class="cnt" id="tab-sponsor-n"></span></button>
+  </div>
+  <div id="pane-stats" role="tabpanel" aria-labelledby="tab-stats"><div id="out"></div><div id="rs" class="rs"></div></div>
+  <div id="pane-notice" role="tabpanel" aria-labelledby="tab-notice" hidden><div id="nt" class="nt"></div></div>
+  <div id="pane-art" role="tabpanel" aria-labelledby="tab-art" hidden><div id="ar" class="ar"></div></div>
+  <div id="pane-sponsor" role="tabpanel" aria-labelledby="tab-sponsor" hidden><div id="sp" class="nt sp"></div></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  /* 운영자 전용 대시보드 (2026-11-22). 게임 화면 어디에도 링크하지 않는다.
+   * 탭 두 개(2026-11-24): 「운영 현황」(/api/admin 집계)과 「공지사항」(/api/notice 올리기·관리).
+   * 셋째 탭(2026-11-27): 「그림 현황」(js/art-catalog.js, 서버 없이). 그림마다 수정 사항을 적고 수정지시서(.md)로 내려받는다.
+   *   고른 탭은 주소 해시(#stats · #notice)와 localStorage(bw.admin.tab)에 기억한다. 탭마다 처음 열 때 한 번만 부른다.
+   * 마스터 키(게임의 bw.master.v1 과 같은 값)를 x-master-key 로 보낸다. 이메일은 받지 않는다.
+   * ?demo=1 이면 서버 없이 시험 자료로 두 탭을 다 그린다(공지 올리기·빼기도 화면 안에서만). */
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var num = function (n) { return Number(n || 0).toLocaleString('ko-KR'); };
+  var bytes = function (b) { b = Number(b || 0); return b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : b >= 1024 ? Math.round(b / 1024) + 'KB' : b ? b + 'B' : '-'; };
+  var when = function (t) { if (!t) return '-'; var d = new Date(t); return d.toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+  var DIFF = { easy: '쉬움', normal: '보통', real: '어려움', reality: '현실', hard: '어려움' };
+  var POS = { SP: '선발투수', RP: '불펜투수', C: '포수', '1B': '1루수', '2B': '2루수', '3B': '3루수', SS: '유격수', LF: '좌익수', CF: '중견수', RF: '우익수', DH: '지명타자' };
+  var LEAGUE = { HS: '고교', UNIV: '대학', IND: '독립리그', KBO: 'PBL(국내)', NPB: '일본', MLB: 'MLB' };
+  var key = function () {
+    try { var v = JSON.parse(localStorage.getItem('bw.master.v1')); return typeof v === 'string' ? v : ''; } catch (e) { return ''; }
+  };
+  var isDemo = function () { return /[?&]demo=1/.test(location.search); };
+  // 2026-11-26: 운영 판(패치 버전, 배포 도구가 /js/version.js 에 적음)
+  var VER = function () { var V = (typeof window !== 'undefined' && window.BW_VERSION) || {}; return V.v ? '패치 ' + V.v + (V.sha ? ' · ' + V.sha : '') : '패치 개발판'; };
+  var DIFF_ORDER = ['easy', 'normal', 'real', 'reality'];
+  // 네 난이도를 0 이어도 늘 보이게
+  var fill = function (obj, keys) { var o = {}; keys.forEach(function (k) { o[k] = Number((obj || {})[k] || 0); }); Object.keys(obj || {}).forEach(function (k) { if (!(k in o)) o[k] = obj[k]; }); return o; };
+  var pct = function (a, b) { return b ? Math.round((a / b) * 100) + '%' : '-'; };
+  var trend = function (now, prev) { if (prev == null || !prev) return ''; var d = Math.round(((now - prev) / prev) * 100); return '지난 7일보다 ' + (d > 0 ? '+' : '') + d + '%'; };
+
+  /* ───── 탭 ───── */
+  var TABS = ['stats', 'notice', 'art', 'sponsor'], TAB_KEY = 'bw.admin.tab';
+  var TAB = { cur: 'stats', loaded: {}, when: { stats: '불러오는 중…', notice: '불러오는 중…', art: '불러오는 중…', sponsor: '불러오는 중…' } };
+  function setWhen(tab, html) { TAB.when[tab] = html; if (TAB.cur === tab) $('#when').innerHTML = html; }
+  function startTab() {
+    var h = String(location.hash || '').replace('#', '');
+    if (TABS.indexOf(h) >= 0) return h;
+    var s = ''; try { s = localStorage.getItem(TAB_KEY) || ''; } catch (e) { /* 저장소 없음 */ }
+    return TABS.indexOf(s) >= 0 ? s : 'stats';
+  }
+  function showTab(name, focus) {
+    if (TABS.indexOf(name) < 0) name = 'stats';
+    TAB.cur = name;
+    TABS.forEach(function (t) {
+      var on = t === name, b = $('#tab-' + t);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (on) b.removeAttribute('tabindex'); else b.setAttribute('tabindex', '-1');
+      $('#pane-' + t).hidden = !on;
+    });
+    if (focus) $('#tab-' + name).focus();
+    try { localStorage.setItem(TAB_KEY, name); } catch (e) { /* 저장소 없음 */ }
+    if (location.hash !== '#' + name) { try { history.replaceState(null, '', '#' + name); } catch (e) { location.hash = name; } }
+    $('#when').innerHTML = TAB.when[name];
+    if (!TAB.loaded[name]) openTab(name);
+  }
+  // 그 탭 자료를 부른다(처음 열 때·새로고침 때만)
+  function openTab(name) {
+    if (!isDemo() && !key()) return askKey();
+    TAB.loaded[name] = true;
+    if (name === 'stats') statsLoad(); else if (name === 'art') artLoad(); else if (name === 'sponsor') sponsorLoad(); else noticeLoad();
+  }
+  function setGate(on) { $('#gate').hidden = !on; $('#tabs').hidden = on; TABS.forEach(function (t) { $('#pane-' + t).hidden = on || t !== TAB.cur; }); }
+
+  function tile(k, v, s) { return '<div class="tile"><div class="k">' + esc(k) + '</div><div class="v">' + v + '</div>' + (s ? '<div class="s">' + esc(s) + '</div>' : '') + '</div>'; }
+
+  // 막대 하나짜리 시계열(한 계열이라 범례 없음, 제목이 계열 이름). 막대에 마우스·손가락을 대면 값이 뜬다
+  function dayChart(id, rows, field) {
+    var W = 600, H = 150, pad = 18, max = Math.max(1, Math.max.apply(null, rows.map(function (r) { return r[field]; })));
+    var step = (W - 4) / rows.length, bw = Math.max(2, step - 2), h = H - pad;
+    var top = Math.ceil(max);
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="최근 30일">';
+    svg += '<line class="grid" x1="0" x2="' + W + '" y1="' + (h - h * 0.92) + '" y2="' + (h - h * 0.92) + '"></line>';
+    rows.forEach(function (r, i) {
+      var v = r[field], bh = v ? Math.max(3, (v / top) * h * 0.92) : 0, x = 2 + i * step;
+      if (bh) svg += '<rect class="bar" x="' + x + '" y="' + (h - bh) + '" width="' + bw + '" height="' + bh + '" rx="2"></rect>';
+      svg += '<rect class="hit" data-i="' + i + '" x="' + (x - 1) + '" y="0" width="' + (step) + '" height="' + H + '"></rect>';
+    });
+    svg += '<line class="base" x1="0" x2="' + W + '" y1="' + h + '" y2="' + h + '"></line>';
+    svg += '</svg>';
+    var lab = function (r) { return r ? esc(String(r.day).slice(5).replace('-', '/')) : ''; };
+    var ax = '<div class="ax"><span>' + lab(rows[0]) + '</span><span>' + lab(rows[Math.floor(rows.length / 2)]) + '</span><span>' + lab(rows[rows.length - 1]) + '</span></div>';
+    return '<div class="chart" id="' + id + '" data-field="' + field + '"><span class="top">최대 ' + top + '</span>' + svg + ax + '<div class="tip"></div></div>';
+  }
+  function wireChart(id, rows, label) {
+    var el = document.getElementById(id); if (!el) return;
+    var tip = el.querySelector('.tip');
+    var show = function (e) {
+      var i = e.target.getAttribute && e.target.getAttribute('data-i'); if (i == null) { tip.style.display = 'none'; return; }
+      var r = rows[+i], box = el.getBoundingClientRect(), t = e.target.getBoundingClientRect();
+      tip.textContent = String(r.day).slice(5).replace('-', '/') + ' · ' + label + ' ' + num(r[el.getAttribute('data-field')]);
+      tip.style.left = (t.left - box.left + t.width / 2) + 'px'; tip.style.top = '20px'; tip.style.display = 'block';
+    };
+    el.addEventListener('mousemove', show); el.addEventListener('click', show);
+    el.addEventListener('mouseleave', function () { tip.style.display = 'none'; });
+  }
+  function hbars(obj, names) {
+    var list = Object.keys(obj || {}).map(function (k) { return [names && names[k] || k, obj[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    if (!list.length) return '<p class="empty">아직 자료가 없어요.</p>';
+    var max = Math.max(1, Math.max.apply(null, list.map(function (x) { return x[1]; })));
+    return '<div class="hbars">' + list.map(function (x) {
+      return '<div class="hbar" title="' + esc(x[0]) + ' ' + num(x[1]) + '"><span class="lab">' + esc(x[0]) + '</span><span class="track"><span class="fill" style="display:block;width:' + (x[1] / max * 100) + '%"></span></span><span class="n">' + num(x[1]) + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function draw(s, demo, meta) {
+    var A = s.accounts || {}, V = s.saves || {}, R = s.ranking || {}, W = s.visits || {}, days = s.signupsByDay || [];
+    var playing = V.playing != null ? V.playing : Math.max(0, (V.lives || 0) - (V.retired || 0));
+    var h = '';
+    // 2026-11-26 실시간 접속: 최근 5분 안에 신호를 보낸 기기, 오늘 시마다 접속 기기(한국 시간). 집계 함수에 live 가 없으면(예전) 건너뛴다
+    var LV = s.live;
+    if (LV) {
+      // 눈금·말풍선은 날짜 앞 다섯 글자를 잘라 쓰므로 'hour-' 를 붙여 「00시」가 남게 한다
+      var hrs = (LV.hours || []).map(function (n, i) { return { day: 'hour-' + (i < 10 ? '0' : '') + i + '시', live: n || 0 }; });
+      var nowH = new Date(Date.now() + 9 * 36e5).getUTCHours();
+      h += '<section><h2>실시간 접속</h2><div class="tiles">'
+        + tile('지금 접속 중', num(LV.now5), '최근 5분 · 휴대폰 ' + num(LV.now5Mobile) + ' · PC ' + num(LV.now5Desktop))
+        + tile('오늘 접속 기기', num(LV.today), '지금 시간대 ' + num((LV.hours || [])[nowH]))
+        + '</div>' + dayChart('c-live', hrs, 'live').replace('aria-label="최근 30일"', 'aria-label="오늘 시간대별 접속 기기"')
+        + '<p class="note"><span>게임 화면이 열려 있고 보이는 동안 2분마다 보내는 신호로 세요.</span><span>시간대 막대는 그 시간에 한 번이라도 접속한 기기 수예요(한국 시간).</span></p></section>';
+    }
+    h += '<section><h2>방문</h2><div class="tiles">'
+      + tile('오늘 방문 기기', num(W.today), '처음 온 기기 ' + num(W.newToday))
+      + tile('최근 7일 방문 기기', num(W.d7), [trend(W.d7, W.prev7), '30일 ' + num(W.d30)].filter(Boolean).join(' · '))
+      + tile('지금까지 방문 기기', num(W.all))
+      + tile('30일 휴대폰 · PC', num(W.mobile30) + ' · ' + num(W.desktop30))
+      + tile('선수 만들기', num(W.creates), '은퇴 ' + num(W.retires) + ' (' + pct(W.retires, W.creates) + ')')
+      + '</div><p class="note"><span>브라우저마다 만든 무작위 번호로 세요(로그인과 관계없음).</span><span>같은 사람이 폰과 PC 로 오면 2로 세요.</span><span>2026-11-22 저녁부터 세기 시작했어요.</span></p></section>';
+    h += '<div class="grid2" style="margin-bottom:14px"><section><h2>최근 30일 방문 기기</h2>' + dayChart('c-vis', days, 'visitors') + '</section>'
+      + '<section><h2>최근 30일 선수 만들기</h2>' + dayChart('c-cre', days, 'creates') + '</section></div>';
+    h += '<section><h2>가입 · 저장 · 순위</h2><div class="tiles">'
+      + tile('가입 계정', num(A.total), '오늘 ' + num(A.today) + '명 가입')
+      + tile('최근 7일 접속', num(A.active7), '하루 ' + num(A.active1) + ' · 30일 ' + num(A.active30))
+      + tile('닉네임 정한 계정', num(A.nickname))
+      + tile('저장 동기화 계정', num(V.accounts), '24시간 안에 저장 ' + num(V.synced24h))
+      + tile('계정에 저장된 선수', num(V.lives), '진행 중 ' + num(playing) + ' · 은퇴 ' + num(V.retired) + ' · 시즌 ' + num(V.seasons))
+      + tile('순위 등록 선수', num(R.players), '계정 연결 ' + num(R.claims))
+      + tile('저장 용량', bytes(V.bytes))
+      + '</div><p class="note"><span>이 칸은 구글로 로그인한 계정만 세요.</span></p></section>';
+    h += '<div class="grid2"><section><h2>최근 30일 가입</h2>' + dayChart('c-sign', days, 'signups') + '</section>'
+      + '<section><h2>최근 30일 마지막 접속일</h2>' + dayChart('c-act', days, 'active') + '<p class="note"><span>계정마다 가장 마지막으로 로그인한 날에만 셉니다.</span></p></section></div>';
+    h += '<div class="grid2" style="margin-top:14px"><section><h2>저장된 선수 · 난이도</h2>' + hbars(fill(s.byDifficulty, DIFF_ORDER), DIFF) + '</section>'
+      + '<section><h2>진행 중 선수 · 지금 리그</h2>' + hbars(s.byLeague, LEAGUE) + '</section>'
+      + '<section><h2>저장된 선수 · 포지션</h2>' + hbars(s.byPos, POS) + '</section>'
+      + '<section><h2>순위 등록 · 난이도</h2>' + hbars(fill(R.byDifficulty, DIFF_ORDER), DIFF) + '</section>'
+      + '<section><h2>순위 등록 · 등급</h2>' + hbars(R.byGrade) + '</section></div>';
+    // 난이도별 1위(네 난이도 모두, 없으면 빈칸)
+    var top = R.top || {};
+    h += '<section><h2>난이도별 1위</h2><div class="tbl"><table><thead><tr><th>난이도</th><th>선수</th><th>닉네임</th><th>포지션</th><th class="num">점수</th><th>등급</th></tr></thead><tbody>'
+      + DIFF_ORDER.map(function (d) { var t = top[d]; return '<tr><td>' + esc(DIFF[d]) + '</td>' + (t ? '<td>' + esc(t.name) + '</td><td>' + esc(t.nickname || '-') + '</td><td>' + esc(t.posText || '-') + '</td><td class="num">' + esc(t.score) + '</td><td>' + esc(t.grade || '-') + '</td>' : '<td colspan="5" class="empty">아직 없음</td>') + '</tr>'; }).join('')
+      + '</tbody></table></div></section>';
+    var users = s.users || [];
+    // 2026-11-26 계정별 접속 시간: 화면이 보이는 동안 2분마다 오는 접속 신호 수 × 2분. 로그인해 기기가 계정과 이어진 뒤부터 센다(그 전 기록은 없음)
+    var playTime = function (m) { if (m == null || !m) return '-'; return m < 60 ? num(m) + '분' : (m / 60).toFixed(m < 600 ? 1 : 0) + '시간'; };
+    h += '<section style="margin-top:14px"><h2>가입자 ' + num(users.length) + '명 (최근 접속 순, 최대 200)</h2>' + (users.length ? '<div class="tbl"><table><thead><tr><th>닉네임</th><th>가입</th><th>마지막 접속</th><th class="num">선수</th><th class="num">은퇴</th><th class="num">순위</th><th class="num">저장</th><th>마지막 저장</th><th class="num">누적 접속</th><th class="num">최근 7일</th><th>마지막 플레이</th></tr></thead><tbody>'
+      + users.map(function (u) { return '<tr><td>' + esc(u.nickname || '(닉네임 없음)') + '</td><td>' + when(u.createdAt) + '</td><td>' + when(u.lastSignIn) + '</td><td class="num">' + num(u.lives) + '</td><td class="num">' + num(u.retired) + '</td><td class="num">' + num(u.ranked) + '</td><td class="num">' + bytes(u.bytes) + '</td><td>' + when(u.syncedAt) + '</td><td class="num">' + playTime(u.minutes) + '</td><td class="num">' + playTime(u.minutes7) + '</td><td>' + esc(u.lastPlayDay || '-') + '</td></tr>'; }).join('')
+      + '</tbody></table></div>' : '<p class="empty">아직 가입자가 없어요.</p>') + '</section>';
+    var rec = R.recent || [];
+    h += '<section><h2>최근 순위 등록</h2>' + (rec.length ? '<div class="tbl"><table><thead><tr><th>선수</th><th>닉네임</th><th>난이도</th><th>포지션</th><th class="num">점수</th><th>등급</th><th class="num">WAR</th><th>등록</th></tr></thead><tbody>'
+      + rec.map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.nickname || '-') + '</td><td>' + esc(DIFF[r.difficulty] || r.difficulty) + '</td><td>' + esc(r.posText || '-') + '</td><td class="num">' + esc(r.score) + '</td><td>' + esc(r.grade || '-') + '</td><td class="num">' + esc(r.war) + '</td><td>' + when(r.at) + '</td></tr>'; }).join('')
+      + '</tbody></table></div>' : '<p class="empty">아직 순위에 올린 선수가 없어요.</p>') + '</section>';
+    $('#out').innerHTML = h;
+    if (LV) wireChart('c-live', (LV.hours || []).map(function (n, i) { return { day: 'hour-' + (i < 10 ? '0' : '') + i + '시', live: n || 0 }; }), '접속 기기');
+    wireChart('c-vis', days, '방문 기기');
+    wireChart('c-cre', days, '선수 만들기');
+    wireChart('c-sign', days, '가입');
+    wireChart('c-act', days, '접속');
+    meta = meta || {};
+    var took = meta.stale ? '' : meta.cached ? ' · 1분 안의 집계를 다시 보여 줌' : meta.ms != null ? ' · ' + (meta.ms / 1000).toFixed(1) + '초' : '';
+    setWhen('stats', (demo ? '<span class="demo">시험 자료</span> · ' : '') + '집계 ' + esc(when(s.at)) + took + ' · <span class="ver">' + esc(VER()) + '</span>');
+  }
+
+  function askKey(msg) {
+    $('#when').textContent = '마스터 키가 필요해요';
+    $('#out').innerHTML = '<section><h2>마스터 키</h2>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') + '<div class="key"><input id="k" type="password" autocomplete="off" placeholder="게임에 넣은 마스터 키" /><button id="ks">열기</button></div><p class="note"><span>게임에서 마스터 키를 넣은 브라우저라면 자동으로 열려요.</span><span>여기서 넣은 키는 이 브라우저에만 저장돼요.</span></p></section>';
+    $('#ks').onclick = function () { var v = $('#k').value.trim(); if (!v) return; try { localStorage.setItem('bw.master.v1', JSON.stringify(v)); } catch (e) {} load(); };
+  }
+
+  function demoData() {
+    var days = [], t = Date.now();
+    for (var i = 29; i >= 0; i--) { var d = new Date(t - i * 864e5); days.push({ day: d.toISOString().slice(0, 10), signups: Math.max(0, Math.round(3 + 3 * Math.sin(i / 3) + (i < 5 ? 4 : 0))), active: Math.round(5 + 4 * Math.cos(i / 4)), visitors: Math.round(40 + 25 * Math.sin(i / 5) + (i < 4 ? 30 : 0)), creates: Math.round(12 + 8 * Math.cos(i / 3)) }); }
+    return { at: new Date().toISOString(), live: { now5: 6, now5Mobile: 4, now5Desktop: 2, today: 58, hours: [3, 1, 0, 0, 0, 1, 2, 4, 6, 5, 4, 7, 9, 6, 5, 7, 8, 10, 12, 14, 11, 9, 6, 4] }, visits: { today: 71, newToday: 23, d7: 402, prev7: 351, d30: 1288, all: 1540, mobile30: 921, desktop30: 367, creates: 812, retires: 233 }, accounts: { total: 128, nickname: 96, active1: 14, active7: 61, active30: 118, today: 7 }, signupsByDay: days,
+      saves: { accounts: 88, bytes: 12873000, lives: 233, retired: 71, playing: 162, seasons: 2410, synced24h: 19 },
+      byDifficulty: { easy: 102, normal: 90, real: 33, reality: 8 }, byPos: { SP: 61, SS: 33, CF: 28, C: 19, RP: 22, '1B': 15, '2B': 18, '3B': 17, LF: 9, RF: 11 }, byLeague: { HS: 40, KBO: 101, NPB: 27, MLB: 46, UNIV: 12, IND: 7 },
+      ranking: { players: 54, claims: 140, byDifficulty: { easy: 30, normal: 19, real: 5 }, byGrade: { 'S+': 2, S: 6, 'A+': 9, A: 14, B: 15, C: 8 },
+        top: { easy: { name: '시험선수', nickname: '시험닉', score: 1210.5, grade: 'S+', posText: '유격수' }, normal: { name: '보통왕', nickname: null, score: 902.1, grade: 'S', posText: '선발투수' }, real: { name: '어려움왕', nickname: '닉', score: 640, grade: 'A', posText: '포수' } }, recent: [{ name: '시험선수', nickname: '시험닉', difficulty: 'normal', score: 812.4, grade: 'A', war: 41.2, posText: '유격수', at: new Date().toISOString() }] },
+      users: [{ nickname: '시험닉', createdAt: new Date(t - 5 * 864e5).toISOString(), lastSignIn: new Date().toISOString(), lives: 4, retired: 2, ranked: 1, bytes: 182000, syncedAt: new Date().toISOString(), minutes: 754, minutes7: 96, lastPlayDay: '2026-11-26' }, { nickname: null, createdAt: new Date(t - 2 * 864e5).toISOString(), lastSignIn: new Date(t - 864e5).toISOString(), lives: 1, retired: 0, ranked: 0, bytes: 41000, syncedAt: null }] };
+  }
+
+
+  function askKey(msg) {
+    TAB.loaded = {};
+    setGate(true);
+    $('#when').textContent = '마스터 키가 필요해요';
+    $('#gate').innerHTML = '<section><h2>마스터 키</h2>' + (msg ? '<p class="err">' + esc(msg) + '</p>' : '') + '<div class="key"><input id="k" type="password" autocomplete="off" placeholder="게임에 넣은 마스터 키" /><button id="ks">열기</button></div><p class="note"><span>게임에서 마스터 키를 넣은 브라우저라면 자동으로 열려요.</span><span>여기서 넣은 키는 이 브라우저에만 저장돼요.</span></p></section>';
+    $('#ks').onclick = function () {
+      var v = $('#k').value.trim(); if (!v) return;
+      try { localStorage.setItem('bw.master.v1', JSON.stringify(v)); } catch (e) { /* 저장소 없음 */ }
+      setGate(false); TAB.loaded = {}; NT.data = null; SP.data = null; showTab(TAB.cur);
+    };
+    $('#k').onkeydown = function (e) { if (e.key === 'Enter') $('#ks').onclick(); };
+  }
+
+  /* 2026-11-26 연동 개선(사용자 「운영현황 연동 안될 때 많음」): 예전에는 집계가 10초를 넘으면 서버가 끊고(504, JSON 아님)
+   * 화면은 알 수 없는 영어 오류만 보였다. 이제 응답을 글자로 읽어 상태 코드별 한국어로 알리고, 5xx·연결 실패는 두 번 더 해 본다.
+   * 그래도 안 되면 이 브라우저에 남긴 마지막 성공 집계를 시각과 함께 보여 준다. 새로고침은 서버 보관본(1분)을 건너뛴다(?fresh=1). */
+  var ST = { fresh: false }, LAST_KEY = 'bw.admin.last', TRIES = 3;
+  var wait = function (ms) { return new Promise(function (r) { if (typeof setTimeout === 'function') setTimeout(r, ms); else r(); }); };
+  function getJson(url, k) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctl && typeof setTimeout === 'function' ? setTimeout(function () { ctl.abort(); }, 35000) : null;
+    var done = function (x) { if (timer && typeof clearTimeout === 'function') clearTimeout(timer); return x; };
+    var opt = { headers: { 'x-master-key': k }, cache: 'no-store' };
+    if (ctl) opt.signal = ctl.signal;
+    return fetch(url, opt).then(function (r) {
+      return r.json().then(function (j) { return { status: r.status, j: j || {} }; }, function () {
+        return { status: r.status, j: { ok: false, retry: r.status >= 500, error: r.status === 504 ? '서버가 시간 안에 답하지 못했어요 (504).' : '서버 응답을 읽지 못했어요 (' + r.status + ').' } };
+      });
+    }, function (e) {
+      return { status: 0, j: { ok: false, retry: true, error: e && e.name === 'AbortError' ? '35초 안에 답이 없어요.' : '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.' } };
+    }).then(done);
+  }
+  function saveLast(stats) { try { localStorage.setItem(LAST_KEY, JSON.stringify({ at: new Date().toISOString(), stats: stats })); } catch (e) { /* 저장소 없음 */ } }
+  function readLast() { try { var v = JSON.parse(localStorage.getItem(LAST_KEY)); return v && v.stats ? v : null; } catch (e) { return null; } }
+  function statsFail(msg) {
+    var old = readLast();
+    if (old) draw(old.stats, false, { stale: true });
+    setWhen('stats', '<span class="err">' + esc(msg) + '</span>' + (old ? ' · 아래는 ' + esc(when(old.at)) + '에 받은 마지막 집계예요' : '') + '<button class="ghost small" id="retry">다시 시도</button>');
+    var b = document.getElementById('retry');
+    if (b) b.onclick = function () { ST.fresh = true; TAB.loaded.stats = false; openTab('stats'); };
+  }
+  function statsLoad() {
+    rsDraw();
+    if (isDemo()) return draw(demoData(), true, { ms: 840 });
+    var k = key(), url = '/api/admin' + (ST.fresh ? '?fresh=1' : ''), n = 0;
+    ST.fresh = false;
+    setWhen('stats', '불러오는 중…');
+    var go = function () {
+      n++;
+      return getJson(url, k).then(function (x) {
+        if (x.status === 403) return askKey('마스터 키가 맞지 않아요.');
+        if (x.status === 404) { $('#out').innerHTML = ''; setWhen('stats', '집계는 운영 주소에서만 보여요'); return; }
+        if (x.j.ok) { saveLast(x.j.stats || {}); return draw(x.j.stats || {}, false, x.j); }
+        if (x.j.retry && n < TRIES) { setWhen('stats', '다시 시도하는 중 (' + n + '/' + (TRIES - 1) + ') · ' + esc(x.j.error || '')); return wait(1500 * n).then(go); }
+        statsFail(x.j.error || '불러오지 못했어요.');
+      });
+    };
+    go();
+  }
+
+  /* ───── 순위 점수 보정 (2026-11-28 사용자 요청 「운영현황에서 버튼 누르면 보정」) ─────
+   * 서버 POST /api/rank?op=rescore(마스터 전용, lib/rank-core.js rescore)를 쪽마다(after → next) 부른다. 명령줄 판은 tools/rank-rescore.js.
+   * 「미리 보기」는 dry(쓰지 않음), 그 뒤에만 「보정 적용」이 켜진다(확인 창). 적용은 순위 점수·등급만 바꾸고 원래 점수는 서버가 score_raw 에 한 번만 남긴다.
+   * 한 쪽이 실패하면(시간 초과·5xx·JSON 아님) 그 자리에서 두 번 더 해 보고, 그래도 안 되면 멈춰서 「여기서부터 다시」로 같은 after 부터 잇는다.
+   * 시간이 모자라 건너뛴 줄('time')은 「건너뛴 줄 다시」로 그 줄만 limit 1 로 한 번 더 부른다. ?demo=1 이면 화면 안의 가짜 자료로 돈다. */
+  var RS = { wired: false, busy: false, mode: '', items: [], ready: false, done: false, stop: null, msg: '', err: false, calib: '' };
+  var RS_LIMIT = 5, RS_TRIES = 3;
+  var RS_SKIP = { time: '시간이 모자라 건너뜀(다시 해 볼 수 있음)', noReplay: '재생 기록이 없음', mismatch: '재생한 커리어가 저장과 다름', score: '지금 공식으로 채점하지 못함' };
+  var rsNum = function (v) { return v == null || v === '' ? '-' : esc(v); };
+  // 시험 자료(?demo=1): 서버와 같은 모양으로 쪽을 나눠 돌려준다. 'time' 줄은 한 줄씩(limit 1) 부를 때만 계산된다
+  function rsDemo(body) {
+    if (!RS.demo) {
+      var mk = function (id, name, d, score, grade, formula, adjusted, newGrade, skip, scoreRaw) { return { id: id, name: name, difficulty: d, engine: skip === 'mismatch' ? 'e-old000000' : 'e-a3faf6775d0d', score: score, grade: grade, scoreRaw: scoreRaw == null ? null : scoreRaw, adjTag: scoreRaw == null ? null : 'e-a3faf6775d0d', formula: formula, adjusted: adjusted, newGrade: newGrade, skip: skip || null }; };
+      RS.demo = { rows: [
+        mk('d01', '시험선수', 'easy', 1210.5, 'S+', 980.2, 1012.4, 'S'), mk('d02', '쉬움둘', 'easy', 640.1, 'A', 600.3, 611.8, 'A'),
+        mk('d03', '보통왕', 'normal', 902.1, 'S', 811.4, 845.0, 'A+'), mk('d04', '보통둘', 'normal', 455.2, 'B', 470.9, 472.3, 'B', null, 520.6),
+        mk('d05', '재생없음', 'normal', 300, 'C', null, null, null, 'noReplay'), mk('d06', '어려움왕', 'real', 640, 'A', 588.8, 603.1, 'A'),
+        mk('d07', '늦은줄', 'real', 512.3, 'B', 498.1, 505.5, 'B', 'time'), mk('d08', '옛판', 'reality', 420, 'B', null, null, null, 'mismatch'),
+        mk('d09', '현실왕', 'reality', 388.4, 'B', 401.2, 410.9, 'B') ] };
+    }
+    var D = RS.demo, rows = D.rows.filter(function (r) { return !body.after || r.id > body.after; }).slice(0, body.limit || RS_LIMIT);
+    var items = rows.map(function (r) {
+      var it = { id: r.id, name: r.name, difficulty: r.difficulty, engine: r.engine, score: r.score, grade: r.grade, scoreRaw: r.scoreRaw, adjTag: r.adjTag };
+      var skip = r.skip === 'time' && body.limit === 1 ? null : r.skip;
+      if (skip) { it.skip = skip; return it; }
+      it.formula = r.formula; it.adjusted = r.adjusted; it.pct = 50; it.newGrade = r.newGrade;
+      if (!body.dry) { if (r.scoreRaw == null) r.scoreRaw = r.score; r.score = r.adjusted; r.grade = r.newGrade; it.written = true; }
+      return it;
+    });
+    return { status: 200, j: { ok: true, dry: !!body.dry, calib: 'e-a3faf6775d0d', items: items, next: rows.length ? rows[rows.length - 1].id : null } };
+  }
+  // 한 쪽 부르기. 키는 이 페이지가 다른 요청에 쓰는 bw.master.v1 그대로(화면·콘솔에 찍지 않는다)
+  function rsPost(body) {
+    if (isDemo()) return Promise.resolve(rsDemo(body));
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = ctl && typeof setTimeout === 'function' ? setTimeout(function () { ctl.abort(); }, 60000) : null;
+    var done = function (x) { if (timer && typeof clearTimeout === 'function') clearTimeout(timer); return x; };
+    var opt = { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-master-key': key() }, cache: 'no-store', body: JSON.stringify(body) };
+    if (ctl) opt.signal = ctl.signal;
+    return fetch('/api/rank?op=rescore', opt).then(function (r) {
+      return r.json().then(function (j) { j = j || {}; if (!j.ok && r.status >= 500) j.retry = true; return { status: r.status, j: j }; }, function () {
+        return { status: r.status, j: { ok: false, retry: true, error: r.status === 504 ? '서버가 시간 안에 답하지 못했어요 (504).' : '서버 응답을 읽지 못했어요 (' + r.status + ').' } };
+      });
+    }, function (e) {
+      return { status: 0, j: { ok: false, retry: true, error: e && e.name === 'AbortError' ? '60초 안에 답이 없어요.' : '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.' } };
+    }).then(done);
+  }
+  // 실패한 쪽은 그 자리에서 두 번 더
+  function rsPage(body) {
+    var n = 0;
+    var go = function () {
+      n++;
+      return rsPost(body).then(function (x) {
+        if (x.j && x.j.ok) return x;
+        if (x.status === 403) x.j = { ok: false, error: '마스터 키가 맞지 않아요.' };
+        if (x.j.retry && n < RS_TRIES) { RS.msg = '다시 시도하는 중 (' + n + '/' + (RS_TRIES - 1) + ') · ' + (x.j.error || ''); RS.err = true; rsDraw(); return wait(1500 * n).then(go); }
+        return x;
+      });
+    };
+    return go();
+  }
+  function rsCounts() {
+    var c = { all: RS.items.length, calc: 0, skip: 0, time: 0, written: 0, unwritten: 0 };
+    RS.items.forEach(function (x) { if (x.skip) { c.skip++; if (x.skip === 'time') c.time++; } else { c.calc++; if (x.written) c.written++; else c.unwritten++; } });
+    return c;
+  }
+  function rsFinish() {
+    var c = rsCounts();
+    RS.busy = false; RS.done = true; RS.stop = null; RS.err = false;
+    RS.ready = RS.mode === 'dry';
+    RS.msg = RS.mode === 'dry' ? '미리 보기 끝 · ' + num(c.all) + '줄 · 보정 계산 ' + num(c.calc) + '명 · 건너뜀 ' + num(c.skip) + '줄'
+      : '적용 끝 · 바뀐 ' + num(c.written) + '명 · 건너뜀 ' + num(c.skip) + '줄' + (c.unwritten ? ' · 쓰지 못함 ' + num(c.unwritten) + '줄' : '');
+    rsDraw();
+  }
+  // after 부터 next 가 없을 때까지 쪽마다. 멈추면 RS.stop 에 그 after 를 남긴다
+  function rsRun(after) {
+    RS.busy = true; RS.done = false; RS.ready = false; RS.stop = null; RS.err = false;
+    var dry = RS.mode === 'dry', pages = 0;
+    var step = function (at) {
+      RS.msg = num(RS.items.length) + '줄 처리…'; RS.err = false; rsDraw();
+      return rsPage({ after: at, limit: RS_LIMIT, dry: dry }).then(function (x) {
+        if (!x.j.ok) { RS.busy = false; RS.stop = { after: at }; RS.err = true; RS.msg = (x.j.error || '보정 요청이 실패했어요.') + ' · ' + num(RS.items.length) + '줄까지 처리했어요.'; rsDraw(); return; }
+        RS.calib = x.j.calib || RS.calib;
+        var its = x.j.items || [], seen = {};
+        RS.items.forEach(function (y) { seen[y.id] = 1; });
+        its.forEach(function (y) { if (!seen[y.id]) RS.items.push(y); });
+        if (!its.length || !x.j.next || ++pages >= 1000) return rsFinish();
+        return step(x.j.next);
+      });
+    };
+    return step(after);
+  }
+  // 'time' 으로 건너뛴 줄만 limit 1 로 한 번 더(그 줄 바로 앞 줄 번호를 after 로)
+  function rsTimeAgain() {
+    var list = RS.items.filter(function (x) { return x.skip === 'time'; });
+    if (!list.length) return Promise.resolve();
+    RS.busy = true; RS.ready = false; RS.err = false;
+    var dry = RS.mode === 'dry', i = 0;
+    var next = function () {
+      if (i >= list.length) return rsFinish();
+      var it = list[i++], at = RS.items.indexOf(it), prev = at > 0 ? RS.items[at - 1].id : null;
+      RS.msg = '건너뛴 줄 다시 · ' + num(i) + '/' + num(list.length); rsDraw();
+      return rsPage({ after: prev, limit: 1, dry: dry }).then(function (x) {
+        if (!x.j.ok) { RS.busy = false; RS.done = true; RS.ready = false; RS.err = true; RS.msg = (x.j.error || '다시 부르지 못했어요.') + ' · 「건너뛴 줄 다시」로 다시 해 볼 수 있어요.'; rsDraw(); return; }
+        var y = (x.j.items || [])[0];
+        if (y && y.id === it.id) RS.items[RS.items.indexOf(it)] = y;
+        return next();
+      });
+    };
+    return next();
+  }
+  function rsTable(rows) {
+    var raw = rows.some(function (x) { return x.scoreRaw != null; }), apply = RS.mode === 'apply';
+    return '<div class="tbl"><table><thead><tr><th>선수</th><th>판</th>' + (raw ? '<th class="num">원래 점수</th>' : '') + '<th class="num">지금 점수</th><th>등급</th><th class="num">지금 공식</th><th class="num">보정 점수</th><th>등급</th><th class="num">차이</th>' + (apply ? '<th>적용</th>' : '') + '</tr></thead><tbody>'
+      + rows.map(function (x) {
+        var d = Math.round((Number(x.adjusted) - Number(x.score)) * 10) / 10;
+        return '<tr><td>' + esc(x.name) + '</td><td>' + esc(String(x.engine || '-').slice(0, 8)) + '</td>' + (raw ? '<td class="num">' + rsNum(x.scoreRaw) + (x.scoreRaw != null && x.gradeRaw ? ' ' + esc(x.gradeRaw) : '') + '</td>' : '')
+          + '<td class="num">' + rsNum(x.score) + '</td><td>' + rsNum(x.grade) + '</td><td class="num">' + rsNum(x.formula) + '</td><td class="num"><b>' + rsNum(x.adjusted) + '</b></td><td>' + rsNum(x.newGrade) + '</td>'
+          + '<td class="num ' + (d > 0 ? 'up' : d < 0 ? 'down' : '') + '">' + (isFinite(d) ? (d > 0 ? '+' : '') + d : '-') + '</td>' + (apply ? '<td>' + (x.written ? '바뀜' : '<span class="err">쓰지 못함</span>') + '</td>' : '') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  function rsDraw() {
+    var root = $('#rs'); if (!root) return;
+    if (!RS.wired) { RS.wired = true; rsWire(); }
+    var c = rsCounts(), off = RS.busy ? ' disabled' : '';
+    var h = '<section><div class="nt-head"><h2>순위 점수 보정</h2>' + (RS.calib ? '<span class="nt-sub">보정표 ' + esc(RS.calib) + '</span>' : '') + '</div>'
+      + '<p class="note"><span>- 재생으로 다시 만든 커리어를 지금 공식으로 채점하고, 판별 분포 차이를 보정해요.</span><span>- 선수 기록은 그대로 두고 순위 점수·등급만 바꿔요. 원래 점수는 따로 보존돼요.</span></p>'
+      + '<div class="rs-act"><button class="ghost" data-act="rs-dry"' + off + '>미리 보기</button>'
+      + '<button data-act="rs-apply"' + (RS.ready && !RS.busy ? '' : ' disabled') + '>보정 적용</button>'
+      + (RS.stop && !RS.busy ? '<button class="ghost" data-act="rs-resume">여기서부터 다시</button>' : '')
+      + (RS.done && !RS.busy && c.time ? '<button class="ghost" data-act="rs-time">건너뛴 줄 다시 (' + num(c.time) + '줄)</button>' : '')
+      + (RS.msg ? '<span class="rs-msg' + (RS.err ? ' err' : '') + '" role="status">' + esc(RS.msg) + '</span>' : '') + '</div>';
+    if (!RS.mode) h += '<p class="note"><span>- 「미리 보기」로 바뀔 점수를 먼저 확인해야 「보정 적용」이 켜져요.</span></p>';
+    if (RS.items.length) {
+      var part = !RS.done ? ' (중간까지)' : '';
+      h += '<p class="rs-sum">' + (RS.mode === 'dry' ? '미리 보기' : '적용 결과') + part + ' · 전체 <b>' + num(c.all) + '</b>줄 · '
+        + (RS.mode === 'dry' ? '보정 계산 <b>' + num(c.calc) + '</b>명' : '바뀐 <b>' + num(c.written) + '</b>명') + ' · 건너뜀 <b>' + num(c.skip) + '</b>줄</p>';
+      var ord = DIFF_ORDER.slice();
+      RS.items.forEach(function (x) { if (ord.indexOf(x.difficulty) < 0) ord.push(x.difficulty); });
+      ord.forEach(function (d) {
+        var all = RS.items.filter(function (x) { return x.difficulty === d; });
+        if (!all.length) return;
+        var rows = all.filter(function (x) { return !x.skip; }).sort(function (a, b) { return Number(b.adjusted) - Number(a.adjusted); });
+        var sk = all.length - rows.length;
+        h += '<h3>' + esc(DIFF[d] || d || '난이도 없음') + '<span class="nt-sub">' + num(rows.length) + '명' + (sk ? ' · 건너뜀 ' + num(sk) + '줄' : '') + '</span></h3>'
+          + (rows.length ? rsTable(rows) : '<p class="empty">보정할 수 있는 줄이 없어요.</p>');
+      });
+      var skips = RS.items.filter(function (x) { return x.skip; });
+      if (skips.length) {
+        var why = {}; skips.forEach(function (x) { why[x.skip] = (why[x.skip] || 0) + 1; });
+        h += '<h3>건너뛴 줄<span class="nt-sub">' + num(skips.length) + '줄 · ' + Object.keys(why).map(function (k) { return esc(RS_SKIP[k] || k) + ' ' + num(why[k]); }).join(' · ') + '</span></h3>'
+          + '<ul class="rs-skip">' + skips.map(function (x) { return '<li>- ' + esc(x.name) + ' (' + esc(DIFF[x.difficulty] || x.difficulty) + ', ' + esc(String(x.engine || '-').slice(0, 8)) + '): ' + esc(RS_SKIP[x.skip] || x.skip) + '</li>'; }).join('') + '</ul>';
+      }
+    }
+    root.innerHTML = h + '</section>';
+  }
+  function rsWire() {
+    $('#rs').addEventListener('click', function (e) {
+      var t = actOf(e.target); if (!t || RS.busy) return;
+      var act = t.getAttribute('data-act');
+      if (act === 'rs-dry') { RS.mode = 'dry'; RS.items = []; RS.calib = ''; rsRun(null); }
+      else if (act === 'rs-apply') {
+        if (!RS.ready) return;
+        var n = rsCounts().calc;
+        if (!confirm(n + '명의 순위 점수를 바꿉니다. 원래 점수는 따로 보존됩니다.')) return;
+        RS.mode = 'apply'; RS.items = []; rsRun(null);
+      } else if (act === 'rs-resume' && RS.stop) rsRun(RS.stop.after);
+      else if (act === 'rs-time') rsTimeAgain();
+    });
+  }
+
+  /* ───── 공지사항 (2026-11-23 사용자 요청, 탭·가독성 2026-11-24) ─────
+   * 패치 후보(lib/patch-candidates.json)를 날짜별로 묶어 보여 주고, 체크한 줄을 고른 날짜(기본 오늘)의 공지에 더한다.
+   * 게임 메인 화면(js/ui/35-notice.part.js)이 /api/notice 에서 날짜별로 읽어 보여 준다. 글은 올리기 전에 고칠 수 있다.
+   * 고른 줄·고친 글·거르기·접기는 NT 에 두고 그 상태로 다시 그린다(다시 그려도 고친 글이 남는다). */
+  var NT = { data: null, msg: '', err: false, msgAt: 'up', day: '', sel: {}, edits: {}, own: '', ownOn: false, fFresh: true, fDep: true, open: {} };
+  var DAYRE = /^\d{4}-\d{2}-\d{2}$/;
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  var mdDay = function (d) { var p = String(d).split('-'); return p.length === 3 ? (+p[1]) + '월 ' + (+p[2]) + '일' : d; };
+  // 메인 화면과 같은 날짜 글(「11월 23일 (일)」)
+  var dayText = function (d) { var p = String(d || '').split('-').map(Number); if (!p[0] || !p[1] || !p[2]) return String(d || '날짜 없음'); return p[1] + '월 ' + p[2] + '일 (' + WEEK[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()] + ')'; };
+  var kstToday = function () { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); };
+  var tidy = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); };
+
+  function demoNotice() {
+    var t = Date.parse(kstToday()), D = function (n) { return new Date(t - n * 864e5).toISOString().slice(0, 10); };
+    return { ok: true, mode: 'demo', today: D(0), deployedCommit: '', candidates: [
+      { id: 'demo-a', day: D(2), commit: 'a1b2c3d', text: '키우는 선수를 10명까지 둘 수 있어요.', deployed: true },
+      { id: 'demo-b', day: D(2), commit: 'a1b2c3d', text: '온라인 순위가 열렸어요. 구글 로그인으로 내 선수를 올려 보세요.', deployed: true },
+      { id: 'demo-c', day: D(1), commit: 'b2c3d4e', text: '집을 사면 집값에 따라 사기가 더 많이 올라요.', deployed: true },
+      { id: 'demo-d', day: D(1), commit: 'b2c3d4e', text: '좌투우타를 고를 수 있어요.', deployed: true },
+      { id: 'demo-e', day: D(0), commit: 'c3d4e5f', text: '상점 입고가 없어졌어요. 돈만 있으면 언제든 원하는 물건을 살 수 있어요.', deployed: true },
+      { id: 'demo-f', day: D(0), commit: 'd4e5f6a', text: '배경 음악이 생겼어요. 첫 화면 오른쪽 위 ♪ 버튼으로 켜고 끌 수 있어요.', deployed: true },
+      { id: 'demo-g', day: D(0), commit: '', text: '(시험) 아직 배포하지 않은 후보 한 줄이에요.', deployed: false }
+    ], notices: [
+      { day: D(1), items: [{ id: 'demo-c', text: '집을 사면 집값에 따라 사기가 더 많이 올라요.' }] },
+      { day: D(2), items: [{ id: 'demo-a', text: '키우는 선수를 10명까지 둘 수 있어요.' }, { id: 'demo-b', text: '온라인 순위가 열렸어요. 구글 로그인으로 내 선수를 올려 보세요.' }] }
+    ] };
+  }
+
+  function noticeLoad() {
+    if (isDemo()) { NT.data = NT.data || demoNotice(); return noticeDraw(); }
+    var k = key(); if (!k) return askKey();
+    if (!NT.data) { $('#nt').innerHTML = '<section><p class="empty">불러오는 중…</p></section>'; setWhen('notice', '불러오는 중…'); }
+    fetch('/api/notice?op=admin', { headers: { 'x-master-key': k }, cache: 'no-store' })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+      .then(function (x) {
+        if (x.status === 403) return askKey('마스터 키가 맞지 않아요.');
+        if (!x.j.ok) throw Error(x.j.error || '공지 자료를 불러오지 못했어요.');
+        NT.data = x.j; noticeDraw();
+      })
+      .catch(function (e) {
+        NT.msg = e.message; NT.err = true; NT.msgAt = 'up';
+        if (NT.data) return noticeDraw();
+        $('#nt').innerHTML = '<section><h2>공지사항</h2><p class="err">' + esc(e.message) + '</p></section>';
+        setWhen('notice', '<span class="err">공지 자료를 불러오지 못했어요</span>');
+      });
+  }
+  function ntPosted() { var p = {}; (NT.data.notices || []).forEach(function (n) { (n.items || []).forEach(function (it) { if (!p[it.id]) p[it.id] = n.day; }); }); return p; }
+  function ntCands() { return (NT.data.candidates || []).slice().sort(function (a, b) { return String(b.day).localeCompare(String(a.day)); }); }
+  // 거르기: 「아직 안 올린 것」 = 올린 공지에 없는 후보, 「배포된 것만」 = 배포 안 된 후보(deployed false)를 숨긴다(모르면 보인다)
+  function ntVisible(posted) { return ntCands().filter(function (c) { return (!NT.fFresh || !posted[c.id]) && (!NT.fDep || c.deployed !== false); }); }
+  var ntText = function (c) { return NT.edits[c.id] != null ? NT.edits[c.id] : c.text; };
+  // 올릴 줄: 보이는 후보 가운데 고른 것 + 직접 쓴 한 줄
+  function ntPicked() {
+    var out = [];
+    ntVisible(ntPosted()).forEach(function (c) { if (NT.sel[c.id]) { var t = tidy(ntText(c)); if (t) out.push({ id: c.id, text: t }); } });
+    if (NT.ownOn && tidy(NT.own)) out.push({ text: tidy(NT.own) });
+    return out;
+  }
+  function ntDay() { return NT.day || NT.data.today; }
+  function ntOpen(day, i) { return NT.open[day] != null ? NT.open[day] : i === 0; }
+  // 미리 보기: 그날 이미 올린 줄에 고른 줄을 서버와 같은 규칙(같은 id 는 글만 바꿈, 새 줄은 뒤에)으로 합쳐 메인 화면 모양으로 그린다
+  function ntPreview() {
+    var d = NT.data, day = ntDay(), add = ntPicked();
+    if (!DAYRE.test(day)) return '<p class="err">공지 날짜를 골라 주세요.</p>';
+    var have = (d.notices || []).filter(function (n) { return n.day === day; })[0];
+    var list = (have ? have.items : []).map(function (x) { return { id: x.id, text: x.text, add: false }; });
+    add.forEach(function (x) {
+      var at = -1; list.forEach(function (y, i) { if (x.id && y.id === x.id) at = i; });
+      var row = { id: x.id, text: x.text, add: true }; if (at >= 0) list[at] = row; else list.push(row);
+    });
+    if (!list.length) return '<p class="note"><span>- 줄을 고르면 메인 화면에 보일 모양이 여기에 나와요.</span></p>';
+    var latest = (d.notices || []).reduce(function (m, n) { return n.day > m ? n.day : m; }, '');
+    var top = !latest || day >= latest;
+    var fresh = top && (Date.parse(kstToday()) - Date.parse(day)) / 864e5 <= 2;
+    var notes = [];
+    if (add.length) notes.push('- 칠한 줄이 이번에 올리는 줄이에요(메인 화면에서는 칠하지 않아요).');
+    if (have && add.length) notes.push('- 이 날 이미 올린 ' + have.items.length + '줄에 더해져요. 같은 후보를 다시 올리면 글만 바뀌어요.');
+    if (!top) notes.push('- 가장 최근 공지(' + mdDay(latest) + ')보다 앞 날짜라 메인에서는 「지난 공지」 안에 접혀 보여요.');
+    return '<div class="pv" aria-label="메인 화면 미리 보기"><div class="pv-head"><span class="pv-title">공지사항</span><span class="pv-day">' + esc(dayText(day)) + '</span>' + (fresh ? '<span class="pv-new">새 소식</span>' : '') + '</div>'
+      + '<ul class="pv-items">' + list.map(function (x) { return '<li' + (x.add ? ' class="add"' : '') + '>' + esc(x.text) + '</li>'; }).join('') + '</ul></div>'
+      + (notes.length ? '<p class="note">' + notes.map(function (s) { return '<span>' + esc(s) + '</span>'; }).join('') + '</p>' : '');
+  }
+  function ntLive() {
+    var p = $('#nt-preview'); if (p) p.innerHTML = ntPreview();
+    var c = $('#nt-count'); if (c) c.textContent = String(ntPicked().length);
+  }
+  function noticeDraw() {
+    var d = NT.data; if (!d) return;
+    var posted = ntPosted(), all = ntCands(), vis = ntVisible(posted);
+    var freshN = all.filter(function (c) { return !posted[c.id] && c.deployed !== false; }).length;
+    var undeployed = all.filter(function (c) { return c.deployed === false; }).length;
+    var unknown = all.some(function (c) { return c.deployed == null; });
+    $('#tab-notice-n').textContent = freshN ? String(freshN) : '';
+    setWhen('notice', (isDemo() ? '<span class="demo">시험 자료</span> · ' : '') + '오늘 ' + esc(dayText(d.today)) + (d.mode === 'local' ? ' · 내 컴퓨터 시험 저장소' : ''));
+    var msg = function (at) { return NT.msg && NT.msgAt === at ? '<span class="nt-msg' + (NT.err ? ' err' : '') + '" role="status">' + esc(NT.msg) + '</span>' : ''; };
+    // 날짜별로 묶기(최신 날짜 먼저)
+    var groups = [], by = {};
+    vis.forEach(function (c) { var k = c.day || ''; if (!by[k]) { by[k] = []; groups.push(k); } by[k].push(c); });
+    var row = function (c) {
+      var st = posted[c.id] ? '<span class="st ok">이미 올림 · ' + esc(mdDay(posted[c.id])) + '</span>' : c.deployed === false ? '' : '<span class="st new">새 후보</span>';
+      if (c.deployed === false) st += '<span class="st bad">미배포</span>';
+      if (NT.edits[c.id] != null && NT.edits[c.id] !== c.text) st += '<span class="st dim">글 고침</span>';
+      if (c.commit) st += '<span class="st dim">커밋 ' + esc(c.commit) + '</span>';
+      return '<div class="nt-row"><label class="pick"><input type="checkbox" id="nt-c-' + esc(c.id) + '" data-act="pick" data-id="' + esc(c.id) + '"' + (NT.sel[c.id] ? ' checked' : '') + ' aria-label="이 줄 고르기" /></label>'
+        + '<div><textarea rows="2" maxlength="200" data-act="edit" data-id="' + esc(c.id) + '" aria-label="공지 글 고치기">' + esc(ntText(c)) + '</textarea>'
+        + '<div class="nt-st">' + st + '</div></div></div>';
+    };
+    var h = '<section><div class="nt-head"><h2>새 공지 쓰기</h2><span class="nt-sub">패치 후보 ' + num(all.length) + '개 · 새 후보 ' + num(freshN) + '개 · 고른 줄 <b id="nt-count">' + ntPicked().length + '</b>개</span></div>'
+      + '<div class="nt-filters" role="group" aria-label="후보 거르기">'
+      + '<button class="chip" data-act="f-fresh" aria-pressed="' + NT.fFresh + '">아직 안 올린 것</button>'
+      + '<button class="chip" data-act="f-dep" aria-pressed="' + NT.fDep + '">배포된 것만' + (NT.fDep && undeployed ? ' · 미배포 ' + undeployed + '개 숨김' : '') + '</button></div>';
+    h += groups.length ? groups.map(function (g) {
+      var allOn = by[g].every(function (c) { return NT.sel[c.id]; });
+      return '<div class="nt-group"><div class="nt-gh"><h3>' + esc(g ? dayText(g) : '날짜 없음') + '</h3><span class="nt-sub">후보 ' + by[g].length + '개</span><span class="gap"></span>'
+        + '<button class="ghost small" data-act="pick-day" data-day="' + esc(g) + '">' + (allOn ? '이 날 고르기 풀기' : '이 날 모두 고르기') + '</button></div>' + by[g].map(row).join('') + '</div>';
+    }).join('') : '<p class="note"><span>- 거르기 조건에 맞는 후보가 없어요.</span><span>- 「아직 안 올린 것」을 끄면 이미 올린 후보도 보여요. 아래에 직접 써도 돼요.</span></p>';
+    h += '<div class="nt-group nt-own"><div class="nt-gh"><h3>직접 쓰기</h3><span class="nt-sub">후보에 없는 한 줄</span></div><div class="nt-row"><label class="pick"><input type="checkbox" id="nt-own-on" data-act="own-on"' + (NT.ownOn ? ' checked' : '') + ' aria-label="직접 쓴 줄 고르기" /></label>'
+      + '<div><textarea id="nt-own" rows="2" maxlength="200" data-act="own" placeholder="플레이어가 읽을 한 줄 (200자까지)" aria-label="직접 쓰기">' + esc(NT.own) + '</textarea></div></div></div>';
+    h += '<div class="nt-send"><label>공지 날짜 <input type="date" id="nt-day" data-act="day" value="' + esc(ntDay()) + '" /></label><span class="gap"></span>' + msg('up') + '<button id="nt-up" data-act="upload">업로드</button></div>';
+    h += '<p class="note"><span>- 후보는 배포된 게임 내용에서 만든 한 줄이에요(lib/patch-candidates.json).</span><span>- 체크한 줄이 고른 날짜의 공지에 더해지고, 게임 메인 화면에 1분 안에 보여요.</span>'
+      + (d.mode === 'local' ? '<span>- 지금은 내 컴퓨터 시험 저장소예요(운영 공지와 따로).</span>' + (d.deployedCommit ? '<span>- 「배포된 것만」은 마지막 배포 기록(' + esc(d.deployedCommit) + ')의 후보 파일과 견줘요.</span>' : '') : '')
+      + (unknown ? '<span>- 배포 여부를 알 수 없는 후보는 거르지 않아요.</span>' : '') + '</p></section>';
+    h += '<section><div class="nt-head"><h2>미리 보기</h2><span class="nt-sub">메인 화면에 이렇게 보여요</span></div><div id="nt-preview">' + ntPreview() + '</div></section>';
+    var notes = d.notices || [];
+    h += '<section><div class="nt-head"><h2>올린 공지</h2><span class="nt-sub">' + num(notes.length) + '일 · 최근 60일까지</span>' + msg('rm') + '</div>' + (notes.length ? notes.map(function (n, i) {
+      return '<details class="nt-fold"' + (ntOpen(n.day, i) ? ' open' : '') + '><summary data-act="fold" data-day="' + esc(n.day) + '"><span class="d">' + esc(dayText(n.day)) + '</span><span class="st ok">올림 ' + n.items.length + '줄</span><span class="iso">' + esc(n.day) + '</span></summary><ul class="nt-posted">'
+        + n.items.map(function (it) { return '<li><span class="tx">' + esc(it.text) + '</span><button class="ghost small" data-act="rm" data-day="' + esc(n.day) + '" data-id="' + esc(it.id) + '" aria-label="이 줄 빼기">빼기</button></li>'; }).join('') + '</ul></details>';
+    }).join('') : '<p class="note"><span>- 아직 올린 공지가 없어요.</span></p>') + '</section>';
+    $('#nt').innerHTML = h;
+  }
+  // 공지 탭 안의 누름·고침은 #nt 한 곳에서 받는다(다시 그려도 연결이 풀리지 않게)
+  function actOf(t) { for (var n = 0; t && n < 6; n++, t = t.parentNode) { if (t.getAttribute && t.getAttribute('data-act')) return t; } return null; }
+  function ntWire() {
+    var root = $('#nt');
+    root.addEventListener('click', function (e) {
+      var t = actOf(e.target); if (!t || !NT.data) return;
+      var act = t.getAttribute('data-act');
+      if (act === 'f-fresh') { NT.fFresh = !NT.fFresh; noticeDraw(); }
+      else if (act === 'f-dep') { NT.fDep = !NT.fDep; noticeDraw(); }
+      else if (act === 'pick-day') {
+        var g = t.getAttribute('data-day'), list = ntVisible(ntPosted()).filter(function (c) { return (c.day || '') === g; });
+        var allOn = list.every(function (c) { return NT.sel[c.id]; });
+        list.forEach(function (c) { NT.sel[c.id] = !allOn; }); noticeDraw();
+      }
+      else if (act === 'upload') noticeUpload();
+      else if (act === 'rm') noticeRemove(t.getAttribute('data-day'), t.getAttribute('data-id'));
+      else if (act === 'fold') { var day = t.getAttribute('data-day'), i = (NT.data.notices || []).map(function (n) { return n.day; }).indexOf(day); NT.open[day] = !ntOpen(day, i); }
+    });
+    var field = function (e) {
+      var t = e.target, act = t && t.getAttribute && t.getAttribute('data-act'); if (!act || !NT.data) return;
+      if (act === 'pick') { NT.sel[t.getAttribute('data-id')] = !!t.checked; ntLive(); }
+      else if (act === 'own-on') { NT.ownOn = !!t.checked; ntLive(); }
+      else if (act === 'day') { NT.day = t.value; ntLive(); }
+      else if (act === 'edit' && e.type === 'input') {
+        var id = t.getAttribute('data-id'); NT.edits[id] = t.value; NT.sel[id] = true;
+        var b = document.getElementById('nt-c-' + id); if (b) b.checked = true; ntLive();
+      }
+      else if (act === 'own' && e.type === 'input') { NT.own = t.value; NT.ownOn = !!tidy(t.value); var o = $('#nt-own-on'); if (o) o.checked = NT.ownOn; ntLive(); }
+    };
+    root.addEventListener('change', field);
+    root.addEventListener('input', field);
+    // 공지는 한 줄씩: 글 칸에서 Enter 로 줄을 바꾸지 않는다
+    root.addEventListener('keydown', function (e) { var a = e.target && e.target.getAttribute && e.target.getAttribute('data-act'); if (e.key === 'Enter' && (a === 'edit' || a === 'own')) e.preventDefault(); });
+  }
+  function noticeWrite(op, body) {
+    if (isDemo()) { // 시험 자료: 화면 안에서만 바꾼다
+      var list = NT.data.notices, n = list.filter(function (x) { return x.day === body.day; })[0];
+      if (op === 'publish') {
+        if (!n) { n = { day: body.day, items: [] }; list.push(n); list.sort(function (a, b) { return b.day.localeCompare(a.day); }); }
+        body.items.forEach(function (x, i) { var it = { id: x.id || 'demo-own-' + Date.now().toString(36) + i, text: x.text }, at = -1; n.items.forEach(function (y, j) { if (y.id === it.id) at = j; }); if (at >= 0) n.items[at] = it; else n.items.push(it); });
+      } else if (n) { n.items = n.items.filter(function (y) { return y.id !== body.id; }); if (!n.items.length) list.splice(list.indexOf(n), 1); }
+      return Promise.resolve({ ok: true, notice: n || { day: body.day, items: [] } });
+    }
+    return fetch('/api/notice?op=' + op, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-master-key': key() }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw Error(j.error || '저장하지 못했어요.'); return j; });
+  }
+  function noticeUpload() {
+    var items = ntPicked(), day = ntDay();
+    var fail = function (m) { NT.msg = m; NT.err = true; NT.msgAt = 'up'; noticeDraw(); };
+    if (!items.length) return fail('올릴 줄을 체크해 주세요.');
+    if (!DAYRE.test(day)) return fail('공지 날짜를 골라 주세요.');
+    if (!confirm(dayText(day) + ' 공지에 ' + items.length + '줄을 올릴까요?\n\n' + items.map(function (x) { return '- ' + x.text; }).join('\n'))) return;
+    var b = $('#nt-up'); if (b) b.disabled = true;
+    noticeWrite('publish', { day: day, items: items })
+      .then(function (j) {
+        items.forEach(function (x) { if (x.id) { delete NT.sel[x.id]; delete NT.edits[x.id]; } else { NT.own = ''; NT.ownOn = false; } });
+        NT.open[j.notice.day] = true;
+        NT.msg = mdDay(j.notice.day) + ' 공지에 ' + items.length + '줄을 올렸어요.' + (NT.data.mode === 'supabase' ? ' 메인 화면에 1분 안에 보여요.' : ''); NT.err = false; NT.msgAt = 'up';
+        if (isDemo()) noticeDraw(); else noticeLoad();
+      })
+      .catch(function (e) { fail(e.message); });
+  }
+  function noticeRemove(day, id) {
+    var n = (NT.data.notices || []).filter(function (x) { return x.day === day; })[0];
+    var it = n && n.items.filter(function (y) { return y.id === id; })[0];
+    if (!it) return;
+    if (!confirm(dayText(day) + ' 공지에서 이 줄을 뺄까요?\n\n- ' + it.text)) return;
+    NT.open[day] = true;
+    noticeWrite('remove', { day: day, id: id })
+      .then(function () { NT.msg = mdDay(day) + ' 공지에서 한 줄을 뺐어요.'; NT.err = false; NT.msgAt = 'rm'; if (isDemo()) noticeDraw(); else noticeLoad(); })
+      .catch(function (e) { NT.msg = e.message; NT.err = true; NT.msgAt = 'rm'; noticeDraw(); });
+  }
+
+  /* ───── 그림 현황 (2026-11-27) ─────
+   * 표는 js/art-catalog.js(node tools/art-catalog.js 가 그림 파일·사건 문구로 만든다). 새 그림이 들어오면 표가 저절로 늘어난다.
+   * 수정 사항은 이 브라우저에만 남는다(localStorage bw.admin.artfix = { 파일: { t: 글, at: 적은 때 } }).
+   * 「수정지시서 내려받기」는 적은 것만 묶음별로 모아 .md 로 준다. 「복사」는 같은 글을 클립보드로. */
+  var AR = { cat: null, group: '', q: '', only: false, limit: 300, msg: '' };
+  var AR_KEY = 'bw.admin.artfix', AR_OLD = '예전 그림';
+  function arFix() { try { var v = JSON.parse(localStorage.getItem(AR_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+  function arSave(o) { try { localStorage.setItem(AR_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+  var arId = function (r) { return r.f || 'miss:' + r.miss; };
+  function artLoad() {
+    var C = typeof window !== 'undefined' && window.BW_ART_CATALOG;
+    if (C) { AR.cat = C; return artDraw(); }
+    setWhen('art', '그림 목록 불러오는 중…');
+    if (typeof document.createElement !== 'function') { $('#ar').innerHTML = '<p class="err">그림 목록(js/art-catalog.js)을 불러오지 못했어요.</p>'; return; }
+    var sc = document.createElement('script');
+    sc.src = '/js/art-catalog.js?v=' + encodeURIComponent(((window.BW_VERSION || {}).sha) || Date.now());
+    sc.onload = function () { AR.cat = window.BW_ART_CATALOG || null; artDraw(); };
+    sc.onerror = function () { TAB.loaded.art = false; $('#ar').innerHTML = '<p class="err">그림 목록(js/art-catalog.js)을 불러오지 못했어요. 새로고침을 눌러 주세요.</p>'; };
+    document.body.appendChild(sc);
+  }
+  function arRows() {
+    var C = AR.cat || { rows: [] }, fx = arFix(), q = AR.q.trim().toLowerCase();
+    return C.rows.filter(function (r) {
+      if (AR.only) return !!(fx[arId(r)] && fx[arId(r)].t);
+      if (AR.group ? r.g !== AR.group : r.g === AR_OLD) return false;
+      return !q || [r.g, r.s, r.n, r.f, r.d, r.miss].join(' ').toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function arCount() { var fx = arFix(), n = 0; Object.keys(fx).forEach(function (k) { if (fx[k] && fx[k].t) n++; }); return n; }
+  function artDraw() {
+    var C = AR.cat;
+    if (!C) return;
+    var fx = arFix(), rows = arRows(), nfix = arCount(), shown = rows.slice(0, AR.limit), pics = C.rows.filter(function (r) { return r.f; }).length;
+    setWhen('art', '그림 ' + num(pics) + '장 · ' + esc(VER()));
+    $('#tab-art-n').textContent = nfix ? String(nfix) : '';
+    var opts = '<option value="">지금 쓰는 그림 전체</option>' + C.groups.map(function (g) { return '<option value="' + esc(g) + '"' + (AR.group === g ? ' selected' : '') + '>' + esc(g) + ' (' + C.rows.filter(function (r) { return r.g === g; }).length + ')</option>'; }).join('');
+    var h = '<section><div class="ar-bar"><select id="ar-g" aria-label="묶음">' + opts + '</select>'
+      + '<input id="ar-q" type="search" placeholder="상황·명칭·파일 찾기" value="' + esc(AR.q) + '" aria-label="찾기" />'
+      + '<button class="chip" id="ar-only" aria-pressed="' + (AR.only ? 'true' : 'false') + '">수정 사항 적은 그림만 (' + nfix + ')</button></div>'
+      + '<div class="ar-sum"><b>' + num(rows.length) + '</b>줄' + (rows.length > shown.length ? ' 가운데 ' + num(shown.length) + '줄 보임' : '') + ' · 전체 그림 ' + num(pics) + '장</div>'
+      + '<div class="ar-fix"><span>수정 사항 <b>' + nfix + '</b>장</span><span class="gap"></span>'
+      + '<button id="ar-dl"' + (nfix ? '' : ' disabled') + '>수정지시서 내려받기 (.md)</button><button class="ghost" id="ar-copy"' + (nfix ? '' : ' disabled') + '>복사</button><button class="ghost" id="ar-clear"' + (nfix ? '' : ' disabled') + '>적은 것 지우기</button>'
+      + (AR.msg ? '<span class="ar-msg">' + esc(AR.msg) + '</span>' : '') + '</div>'
+      + '<p class="note"><span>- 그림마다 고칠 내용을 「수정 사항」에 적으면 이 브라우저에 바로 남아요.</span><span>- 적은 것만 모아 「수정지시서 내려받기」로 GPT 작업지시서(.md)를 받아요.</span><span>- 지시서에는 GPT 로 다시 그리는 순서, 첨부할 참고 그림, 받을 크기, 저장할 경로가 그림마다 들어가요.</span><span>- 새 그림이 들어오면 배포 때 이 표에 저절로 더해져요.</span></p></section>';
+    var cur = null, body = '';
+    shown.forEach(function (r) {
+      if (r.g !== cur) {
+        if (cur !== null) body += '</div></section>';
+        cur = r.g;
+        body += '<section><h2 class="ar-gh">' + esc(r.g) + '<span class="n">' + rows.filter(function (x) { return x.g === r.g; }).length + '줄</span></h2><div class="ar-head"><span>그림 파일</span><span>상황</span><span>그림 명칭</span><span>상황 설명</span><span>수정 사항</span></div><div class="ar-list">';
+      }
+      var id = arId(r), t = (fx[id] && fx[id].t) || '';
+      var pic = r.f ? '<a href="/' + esc(r.f) + '" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="/' + esc(r.f) + '" alt="" /></a><div class="ar-file">' + esc(r.f.replace(/^assets\//, '')) + '</div>'
+        : '<span class="no">전용 그림 없음</span><div class="ar-file">그릴 이름: ' + esc(r.miss) + '</div>';
+      body += '<div class="ar-row' + (t ? ' has' : '') + '"><div class="ar-pic">' + pic + '</div><div class="ar-s">' + esc(r.s) + '</div><div class="ar-n">' + esc(r.n) + '</div><div class="ar-d">' + esc(r.d) + '</div>'
+        + '<textarea data-fix="' + esc(id) + '" placeholder="수정 사항" aria-label="' + esc(r.n) + ' 수정 사항">' + esc(t) + '</textarea></div>';
+    });
+    if (cur !== null) body += '</div></section>';
+    if (!rows.length) body = '<section><p class="empty">' + (AR.only ? '아직 수정 사항을 적은 그림이 없어요.' : '맞는 그림이 없어요.') + '</p></section>';
+    if (rows.length > shown.length) body += '<p class="ar-more"><button class="ghost" id="ar-more">' + num(Math.min(300, rows.length - shown.length)) + '줄 더 보기</button></p>';
+    $('#ar').innerHTML = h + body;
+  }
+  // 수정지시서: 적은 것만, 표 순서(묶음별)대로. 그림은 언제나 GPT(이미지 생성)로 다시 그린다(2026-11-27 사용자)
+  var AR_SITE = 'https://ballplayerinroom.co.kr';
+  // GPT 에서 받을 크기: 게임 그림 비율에 가장 가까운 GPT 크기(가로 3:2 · 정사각 · 세로 2:3)
+  function arGptSize(r) {
+    if (!r.w || !r.h) return '가로 1536×1024 PNG(3:2)';
+    var k = r.w / r.h, c = [[1.5, '가로 1536×1024 PNG(3:2)'], [1, '정사각 1024×1024 PNG'], [2 / 3, '세로 1024×1536 PNG(2:3)']].sort(function (a, b) { return Math.abs(Math.log(k / a[0])) - Math.abs(Math.log(k / b[0])); })[0];
+    return c[1] + (r.a ? ', **투명 배경**' : '');
+  }
+  // art-inbox 에 둘 자리: 게임 경로 assets/<폴더>/<이름>.webp → art-inbox/<폴더>/<이름>.png
+  var arInbox = function (r) { var p = r.f ? r.f.replace(/^assets\//, '') : r.miss + '.webp'; return 'art-inbox/' + p.replace(/\.(webp|png|jpe?g)$/i, '.png'); };
+  var arGame = function (r) { return r.f || 'assets/' + r.miss + '.webp'; };
+  function artBrief() {
+    var C = AR.cat || { rows: [] }, fx = arFix(), d = new Date(), day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    var list = C.rows.filter(function (r) { return fx[arId(r)] && fx[arId(r)].t; });
+    var known = {}; C.rows.forEach(function (r) { known[arId(r)] = 1; });
+    var gone = Object.keys(fx).filter(function (k) { return fx[k] && fx[k].t && !known[k]; });
+    var lines = function (t) { return t.trim().split(/\n+/).map(function (x) { return '  - ' + x.trim(); }).join('\n'); };
+    var md = '# 그림 수정 GPT 작업지시서 (' + day + ')\n\n'
+      + '## 이 지시서로 하는 일\n'
+      + '- 아래 그림 ' + (list.length + gone.length) + '장을 **GPT(이미지 생성)로 다시 그린다**. 그림판·직접 덧칠로 고치지 않는다.\n'
+      + '- 운영 현황 「그림 현황」 탭에서 적은 수정 사항을 모은 것이다(판: ' + VER() + ').\n'
+      + '- 그림 이름(경로)은 그대로 둔다. 같은 이름으로 새로 만들어 기존 그림을 바꾼다.\n\n'
+      + '## GPT 에서 하는 순서\n'
+      + '1. 그림마다(또는 같은 묶음끼리) **새 대화**를 연다.\n'
+      + '2. 아래 「기준 그림체」 3장과, 그 그림의 「지금 그림」을 먼저 첨부한다.\n'
+      + '3. `docs/art/gpt-brief-scenes.md` 의 「공통 규칙」 블록을 붙여 넣는다.\n'
+      + '4. 그 그림 칸의 「GPT 에 붙일 말」을 붙여 넣는다.\n'
+      + '5. 기준 그림과 그림체·얼굴·몸 비율·손 방향이 같은지 보고, 다르면 다시 요청한다.\n'
+      + '6. 받은 PNG 를 「저장할 곳」 경로·이름 그대로 메인 폴더에 넣는다.\n'
+      + '7. Claude 에게 「그림 입고」를 맡긴다. `node tools/art-intake.js` 가 게임 규격 WebP 로 바꿔 「게임 경로」에 넣는다.\n\n'
+      + '## 기준 그림체 (모든 그림에 첨부, 고치지 않고 첨부만)\n'
+      + '- `art-inbox/decisions/ceremony-grand-pitcher.png`\n- `art-inbox/decisions/ceremony-grand-hitter.png`\n- `art-inbox/decisions/retired-number-ceremony.png`\n'
+      + '- 비율·도트 기준: `docs/art/style-guide-sd-pixel.md`\n- 공통 규칙(글자·숫자·로고·국기 금지, 손 방향 읽는 법 등): `docs/art/gpt-brief-scenes.md`\n';
+    var cur = null;
+    list.forEach(function (r) {
+      if (r.g !== cur) { cur = r.g; md += '\n## ' + r.g + '\n'; }
+      var t = fx[arId(r)].t;
+      md += '\n### ' + r.n + '\n\n'
+        + (r.f ? '![지금 그림](' + AR_SITE + '/' + r.f + ')\n\n' : '')
+        + '- 상황: ' + r.s + '\n- 상황 설명: ' + r.d + '\n'
+        + '- 참고 그림(첨부):\n'
+        + (r.f ? '  - 지금 그림 `' + r.f + '` (' + AR_SITE + '/' + r.f + ') — 구도·소품은 참고, 수정 사항만 바꾼다\n' : '  - 지금 전용 그림이 없다. 기준 그림체 3장만 첨부하고 상황 설명대로 새로 그린다\n')
+        + '  - 기준 그림체 3장(위)\n'
+        + '- GPT 에서 받을 것: ' + arGptSize(r) + '\n'
+        + '- 저장할 곳: `' + arInbox(r) + '`\n'
+        + '- 게임 경로(입고 뒤): `' + arGame(r) + '`' + (r.w ? ' (' + r.w + '×' + r.h + ' WebP' + (r.a ? ', 투명' : '') + ')' : '') + '\n'
+        + '- 수정 사항:\n' + lines(t) + '\n\n'
+        + 'GPT 에 붙일 말:\n```text\n[이번 그림] ' + r.n + '\n[상황] ' + r.s + ' — ' + r.d + '\n[고칠 것]\n' + t.trim().split(/\n+/).map(function (x) { return '- ' + x.trim(); }).join('\n')
+        + '\n' + (r.f ? '첨부한 「지금 그림」의 구도와 소품은 그대로 두고 위의 고칠 것만 바꿔서, 첨부한 기준 그림과 같은 그림체로 다시 그려 줘.' : '첨부한 기준 그림과 같은 그림체로 위 상황을 새로 그려 줘.') + ' 크기는 ' + arGptSize(r).replace(/\*\*/g, '') + '.\n```\n';
+    });
+    if (gone.length) { md += '\n## 지금 표에 없는 그림\n'; gone.forEach(function (k) { md += '\n### ' + k + '\n\n- 수정 사항:\n' + lines(fx[k].t) + '\n'; }); }
+    return { md: md, name: '수정지시서-' + day.replace(/-/g, '') + '.md', n: list.length + gone.length };
+  }
+  function arWire() {
+    var box = $('#ar');
+    box.addEventListener('input', function (e) {
+      var t = e.target, id = t && t.getAttribute && t.getAttribute('data-fix');
+      if (id) {
+        var fx = arFix(), v = String(t.value || '');
+        if (v.trim()) fx[id] = { t: v, at: new Date().toISOString() }; else delete fx[id];
+        arSave(fx);
+        var row = t.parentNode; if (row && row.classList) row.classList.toggle('has', !!v.trim());
+        var n = arCount(); $('#tab-art-n').textContent = n ? String(n) : '';
+        return;
+      }
+      if (t && t.id === 'ar-q') { AR.q = String(t.value || ''); AR.limit = 300; artDraw(); var q = $('#ar-q'); if (q && q.focus) { q.focus(); try { q.setSelectionRange(AR.q.length, AR.q.length); } catch (er) { /* 없음 */ } } }
+    });
+    box.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t && t.id === 'ar-g') { AR.group = String(t.value || ''); AR.only = false; AR.limit = 300; artDraw(); }
+      else if (t && t.getAttribute && t.getAttribute('data-fix')) artDraw(); // 다 적고 나가면 수 세기·단추를 맞춘다
+    });
+    box.addEventListener('click', function (e) {
+      var t = e.target, id = t && t.id;
+      if (id === 'ar-only') { AR.only = !AR.only; AR.limit = 300; artDraw(); }
+      else if (id === 'ar-more') { AR.limit += 300; artDraw(); }
+      else if (id === 'ar-dl') {
+        var b = artBrief();
+        try {
+          var url = URL.createObjectURL(new Blob([b.md], { type: 'text/markdown;charset=utf-8' })), a = document.createElement('a');
+          a.href = url; a.download = b.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          AR.msg = b.name + ' 을 내려받았어요(' + b.n + '장).';
+        } catch (er) { AR.msg = '내려받지 못했어요. 「복사」를 써 주세요.'; }
+        artDraw();
+      } else if (id === 'ar-copy') {
+        var c = artBrief();
+        var done = function (okk) { AR.msg = okk ? '수정지시서를 복사했어요(' + c.n + '장).' : '복사하지 못했어요.'; artDraw(); };
+        if (typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(c.md).then(function () { done(true); }, function () { done(false); }); else done(false);
+      } else if (id === 'ar-clear') {
+        var n = arCount();
+        if (!n || !confirm('적어 둔 수정 사항 ' + n + '장을 모두 지울까요? 되돌릴 수 없어요.\n\n먼저 「수정지시서 내려받기」로 받아 두세요.')) return;
+        arSave({}); AR.msg = '수정 사항을 지웠어요.'; AR.only = false; artDraw();
+      }
+    });
+  }
+
+  /* ───── 스폰서 요청 (2026-11-27 사용자 설계) ─────
+   * 게임 스폰서 화면(기록실 → 구단 도감 → 로키스 5번)에서 온 요청을 처리한다(/api/sponsor). 새 요청은 디스코드로도 알린다(가린 번호 + 이 탭 바로가기).
+   * 처리 순서: 전체 전화번호로 계좌를 문자로 보낸다(「문자 보내기」는 안내 글이 채워진 문자 앱을 연다, 계좌는 직접 넣는다)
+   *   → 입금을 확인하면 「입금 확인」(그 계정에 쿠폰 수량 +) 또는 「취소」. 「쿠폰 직접 주기」는 닉네임으로 선물한다.
+   * 전화번호는 처리 30일 뒤 서버가 지운다. ?demo=1 이면 서버 없이 화면 안에서만. */
+  var SP = { data: null, msg: '', err: false, busy: false, gNick: '', gTier: 'b', gQty: '1', showOld: false };
+  var SP_FALLBACK = [{ id: 'a', label: '입문', start: 5, potential: 3, price: 2900 }, { id: 'b', label: '표준', start: 8, potential: 5, price: 4900 }, { id: 'c', label: '프리미엄', start: 12, potential: 8, price: 9900 }, { id: 'd', label: '하이엔드', start: 25, potential: 30, price: 29900 }];
+  var spTiers = function () { return (SP.data && SP.data.tiers && SP.data.tiers.length) ? SP.data.tiers : SP_FALLBACK; };
+  var spTier = function (t) { return spTiers().filter(function (x) { return x.id === t; })[0] || { id: t, label: t, start: 0, potential: 0, price: 0 }; };
+  var spItems = function (items) { return (items || []).map(function (x) { return spTier(x.tier).label + ' ' + x.qty + '장'; }).join(' · '); };
+  var won = function (n) { return num(n) + '원'; };
+  var spPhone = function (p) { p = String(p || ''); return p.length === 11 ? p.slice(0, 3) + '-' + p.slice(3, 7) + '-' + p.slice(7) : p.length === 10 ? p.slice(0, 3) + '-' + p.slice(3, 6) + '-' + p.slice(6) : p; };
+  var spSms = function (r) { return 'sms:' + r.phone + '?&body=' + encodeURIComponent('[방구석 야구선수] 스폰서 요청 #' + r.id + ' (' + spItems(r.items) + ', 합계 ' + won(r.amount) + ') 입금 안내드려요.\n입금 계좌: \n입금이 확인되면 쿠폰을 넣어 드릴게요.'); };
+  function spCall(method, op, body) {
+    var k = key();
+    return fetch('/api/sponsor?op=' + op, { method: method, headers: method === 'POST' ? { 'x-master-key': k, 'Content-Type': 'application/json' } : { 'x-master-key': k }, cache: 'no-store', body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j || {} }; }, function () { return { status: r.status, j: { ok: false, error: '서버 응답을 읽지 못했어요 (' + r.status + ').' } }; }); });
+  }
+  function spDemo() {
+    var t = Date.now(), iso = function (h) { return new Date(t - h * 3600e3).toISOString(); };
+    return { ok: true, mode: 'demo', tiers: SP_FALLBACK, wallets: [{ nickname: '시험닉', a: 0, b: 2, c: 0 }], requests: [
+      { id: 3, nickname: '야구왕', phone: '01012345678', items: [{ tier: 'b', qty: 2 }, { tier: 'a', qty: 1 }], amount: 12700, status: 'pending', created_at: iso(1), decided_at: null },
+      { id: 2, nickname: '시험닉', phone: '01098765432', items: [{ tier: 'b', qty: 2 }], amount: 9800, status: 'approved', created_at: iso(30), decided_at: iso(28) },
+      { id: 1, nickname: '시험닉', phone: null, items: [{ tier: 'c', qty: 1 }], amount: 9900, status: 'cancelled', created_at: iso(900), decided_at: iso(890) }] };
+  }
+  function sponsorLoad() {
+    if (isDemo()) { SP.data = SP.data || spDemo(); return sponsorDraw(); }
+    if (!key()) return askKey();
+    if (!SP.data) { $('#sp').innerHTML = '<section><p class="empty">불러오는 중…</p></section>'; setWhen('sponsor', '불러오는 중…'); }
+    spCall('GET', 'admin').then(function (x) {
+      if (x.status === 403) return askKey('마스터 키가 맞지 않아요.');
+      if (!x.j.ok) throw Error(x.j.error || '스폰서 요청을 불러오지 못했어요.');
+      SP.data = x.j; sponsorDraw();
+    }).catch(function (e) {
+      SP.msg = e.message; SP.err = true;
+      if (SP.data) return sponsorDraw();
+      $('#sp').innerHTML = '<section><h2>스폰서 요청</h2><p class="err">' + esc(e.message) + '</p></section>';
+      setWhen('sponsor', '<span class="err">스폰서 요청을 불러오지 못했어요</span>');
+    });
+  }
+  var SP_STATE = { pending: ['처리 중', 'new'], approved: ['입금 확인', 'ok'], cancelled: ['취소', 'dim'] };
+  function spRow(r) {
+    var st = SP_STATE[r.status] || [r.status, 'dim'], pend = r.status === 'pending';
+    var phone = r.phone ? '<span class="sp-ph">' + esc(spPhone(r.phone)) + '</span>' + (pend ? '<button class="ghost small" data-act="sp-copy" data-v="' + esc(r.phone) + '">복사</button><a class="sp-sms" href="' + esc(spSms(r)) + '">문자 보내기</a>' : '') : '<span class="st dim">번호 지움</span>';
+    return '<div class="sp-req' + (pend ? ' pend' : '') + '"><div class="sp-req-top"><b>#' + esc(r.id) + ' · ' + esc(r.nickname || '(닉네임 없음)') + '</b><span class="st ' + st[1] + '">' + st[0] + '</span><span class="st dim">' + esc(when(r.created_at)) + ' 요청' + (r.decided_at ? ' · ' + esc(when(r.decided_at)) + ' 처리' : '') + '</span></div>'
+      + '<div class="sp-req-body"><span>' + esc(spItems(r.items)) + '</span><span class="sp-amt">' + esc(won(r.amount)) + '</span></div>'
+      + '<div class="sp-req-ph">' + phone + '</div>'
+      + (pend ? '<div class="sp-req-act"><button data-act="sp-ok" data-id="' + esc(r.id) + '">입금 확인</button><button class="ghost" data-act="sp-no" data-id="' + esc(r.id) + '">취소</button></div>' : '') + '</div>';
+  }
+  function sponsorDraw() {
+    var d = SP.data; if (!d) return;
+    var reqs = d.requests || [], pend = reqs.filter(function (r) { return r.status === 'pending'; }), done = reqs.filter(function (r) { return r.status !== 'pending'; });
+    $('#tab-sponsor-n').textContent = pend.length ? String(pend.length) : '';
+    setWhen('sponsor', (isDemo() ? '<span class="demo">시험 자료</span> · ' : '') + '처리할 요청 ' + num(pend.length) + '건' + (d.mode === 'mock' ? ' · 내 컴퓨터 시험 저장소' : ''));
+    var h = '';
+    if (SP.msg) h += '<p class="nt-msg' + (SP.err ? ' err' : '') + '" role="status">' + esc(SP.msg) + '</p>';
+    h += '<section><div class="nt-head"><h2>처리할 요청</h2><span class="nt-sub">' + num(pend.length) + '건</span></div>'
+      + (pend.length ? '<div class="sp-list">' + pend.map(spRow).join('') + '</div>' : '<p class="empty">처리할 요청이 없어요.</p>')
+      + '<p class="note"><span>- 「문자 보내기」를 누르면 안내 글이 채워진 문자 앱이 열려요. 입금 계좌는 직접 적어 주세요.</span><span>- 입금을 확인하면 「입금 확인」을 눌러 주세요. 그 계정에 쿠폰이 바로 들어가요.</span><span>- 전화번호는 처리하고 30일이 지나면 서버에서 지워요.</span></p></section>';
+    h += '<section><div class="nt-head"><h2>쿠폰 직접 주기</h2><span class="nt-sub">닉네임으로 찾아요</span></div>'
+      + '<div class="sp-grant"><input id="sp-g-nick" maxlength="12" autocomplete="off" placeholder="닉네임" value="' + esc(SP.gNick) + '" />'
+      + '<select id="sp-g-tier">' + spTiers().map(function (t) { return '<option value="' + esc(t.id) + '"' + (SP.gTier === t.id ? ' selected' : '') + '>' + esc(t.label) + ' (시작 능력치 +' + t.start + ' · 잠재력 +' + t.potential + ')</option>'; }).join('') + '</select>'
+      + '<input id="sp-g-qty" type="number" min="1" max="10" value="' + esc(SP.gQty) + '" aria-label="수량" /><button data-act="sp-grant"' + (SP.busy ? ' disabled' : '') + '>주기</button></div></section>';
+    var w = d.wallets || [];
+    h += '<section><div class="nt-head"><h2>남은 쿠폰</h2><span class="nt-sub">' + num(w.length) + '계정</span></div>'
+      + (w.length ? '<div class="sp-list">' + w.map(function (x) { return '<div class="sp-row"><b>' + esc(x.nickname || '(닉네임 없음)') + '</b><span>' + spTiers().map(function (t) { return esc(t.label) + ' ' + num(x[t.id]); }).join(' · ') + '</span></div>'; }).join('') + '</div>' : '<p class="empty">쿠폰이 남은 계정이 없어요.</p>') + '</section>';
+    if (done.length) {
+      h += '<section><div class="nt-head"><h2>지난 요청</h2><span class="nt-sub">' + num(done.length) + '건</span><button class="ghost small" data-act="sp-old">' + (SP.showOld ? '접기' : '펼치기') + '</button></div>'
+        + (SP.showOld ? '<div class="sp-list">' + done.map(spRow).join('') + '</div>' : '') + '</section>';
+    }
+    $('#sp').innerHTML = h;
+  }
+  function spFind(id) { return (SP.data.requests || []).filter(function (r) { return String(r.id) === String(id); })[0]; }
+  function spDecide(id, okk) {
+    var r = spFind(id); if (!r) return;
+    var q = okk ? '#' + r.id + ' ' + (r.nickname || '') + ' — ' + won(r.amount) + ' 입금을 확인했나요?\n\n확인하면 ' + spItems(r.items) + '이(가) 그 계정에 바로 들어가요. 되돌릴 수 없어요.'
+      : '#' + r.id + ' ' + (r.nickname || '') + ' 요청을 취소할까요? 쿠폰은 들어가지 않아요.';
+    if (!confirm(q)) return;
+    var mark = function () { r.status = okk ? 'approved' : 'cancelled'; r.decided_at = new Date().toISOString(); };
+    if (isDemo()) { mark(); SP.msg = okk ? '#' + r.id + ' 입금을 확인했어요(시험 자료).' : '#' + r.id + ' 요청을 취소했어요(시험 자료).'; SP.err = false; return sponsorDraw(); }
+    spCall('POST', 'decide', { id: Number(r.id), ok: okk }).then(function (x) {
+      if (x.status === 403) return askKey('마스터 키가 맞지 않아요.');
+      if (!x.j.ok) { SP.msg = x.j.error || '처리하지 못했어요.'; SP.err = true; return sponsorDraw(); }
+      mark(); SP.msg = okk ? '#' + r.id + ' 입금을 확인했어요. ' + (r.nickname || '') + ' 계정에 쿠폰을 넣었어요.' : '#' + r.id + ' 요청을 취소했어요.'; SP.err = false;
+      SP.data = null; sponsorLoad();
+    }).catch(function (e) { SP.msg = e.message || '처리하지 못했어요.'; SP.err = true; sponsorDraw(); });
+  }
+  function spGrant() {
+    var v = function (id) { var el = $(id); return el && el.value != null ? String(el.value) : ''; };
+    SP.gNick = v('#sp-g-nick') || SP.gNick; SP.gTier = v('#sp-g-tier') || SP.gTier; SP.gQty = v('#sp-g-qty') || SP.gQty;
+    var nick = tidy(SP.gNick), qty = Number(SP.gQty), t = spTier(SP.gTier);
+    if (!nick || !(qty >= 1 && qty <= 10)) { SP.msg = '닉네임과 수량(1~10)을 적어 주세요.'; SP.err = true; return sponsorDraw(); }
+    if (!confirm(nick + ' 계정에 ' + t.label + ' 쿠폰 ' + qty + '장을 줄까요?')) return;
+    if (isDemo()) { SP.msg = nick + ' 계정에 ' + t.label + ' ' + qty + '장을 줬어요(시험 자료).'; SP.err = false; return sponsorDraw(); }
+    SP.busy = true; sponsorDraw();
+    spCall('POST', 'grant', { nickname: nick, tier: t.id, qty: qty }).then(function (x) {
+      SP.busy = false;
+      if (x.status === 403) return askKey('마스터 키가 맞지 않아요.');
+      if (!x.j.ok) { SP.msg = x.j.error || '주지 못했어요.'; SP.err = true; return sponsorDraw(); }
+      SP.msg = (x.j.nickname || nick) + ' 계정에 ' + t.label + ' ' + qty + '장을 줬어요.'; SP.err = false; SP.gNick = ''; SP.gQty = '1';
+      SP.data = null; sponsorLoad();
+    }).catch(function (e) { SP.busy = false; SP.msg = e.message || '주지 못했어요.'; SP.err = true; sponsorDraw(); });
+  }
+  function spWire() {
+    var root = $('#sp');
+    root.addEventListener('click', function (e) {
+      var t = actOf(e.target); if (!t || !SP.data) return;
+      var act = t.getAttribute('data-act');
+      if (act === 'sp-ok') spDecide(t.getAttribute('data-id'), true);
+      else if (act === 'sp-no') spDecide(t.getAttribute('data-id'), false);
+      else if (act === 'sp-grant') { if (!SP.busy) spGrant(); }
+      else if (act === 'sp-old') { SP.showOld = !SP.showOld; sponsorDraw(); }
+      else if (act === 'sp-copy') {
+        var c = spPhone(t.getAttribute('data-v')), done = function (okk) { SP.msg = okk ? c + ' 을 복사했어요.' : '복사하지 못했어요.'; SP.err = !okk; sponsorDraw(); };
+        if (typeof navigator !== 'undefined' && navigator.clipboard) navigator.clipboard.writeText(c).then(function () { done(true); }, function () { done(false); }); else done(false);
+      }
+    });
+    root.addEventListener('input', function (e) {
+      var id = e.target && e.target.id;
+      if (id === 'sp-g-nick') SP.gNick = e.target.value; else if (id === 'sp-g-qty') SP.gQty = e.target.value;
+    });
+    root.addEventListener('change', function (e) { if (e.target && e.target.id === 'sp-g-tier') SP.gTier = e.target.value; });
+  }
+
+  /* ───── 시작 ───── */
+  $('#reload').onclick = function () { if (TAB.cur === 'notice') NT.msg = ''; else if (TAB.cur === 'art') AR.msg = ''; else if (TAB.cur === 'sponsor') { SP.msg = ''; SP.data = null; } else ST.fresh = true; TAB.loaded[TAB.cur] = false; openTab(TAB.cur); };
+  TABS.forEach(function (t) { $('#tab-' + t).onclick = function () { showTab(t); }; });
+  // 키보드: 탭 줄에서 좌우 화살표·Home·End 로 탭을 옮긴다
+  $('#tabs').addEventListener('keydown', function (e) {
+    var i = TABS.indexOf(TAB.cur);
+    var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : null;
+    if (n == null) return;
+    e.preventDefault(); showTab(TABS[(n + TABS.length) % TABS.length], true);
+  });
+  window.addEventListener('hashchange', function () { var h = String(location.hash || '').replace('#', ''); if (TABS.indexOf(h) >= 0 && h !== TAB.cur) showTab(h); });
+  ntWire();
+  arWire();
+  spWire();
+  TAB.cur = startTab();
+  if (!isDemo() && !key()) askKey(); else showTab(TAB.cur);
+})();
+</script>
+</body>
+</html>
