@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>요청 정리 · 2026-12-11</title>
+<meta name="claude:search" content="게임 개발 요청 10건을 카드로 정리하고 항목마다 선택지와 메모 칸을 둔 답변 양식. 고른 답을 한 번에 텍스트로 모아 복사할 수 있다. 흰 카드 목록과 아래 고정 버튼 막대로 된 설문지 같은 페이지.">
+
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mute:#6b7383;--line:#e2e5ea;--acc:#2050e0;--ok:#138a4a;--wait:#b26b00;--run:#2050e0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 14px 120px}
+h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 14px}
+.card h2{font-size:17px;margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.no{color:var(--mute);font-weight:600}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid currentColor;font-weight:600}
+.t-run{color:var(--run)}.t-wait{color:var(--wait)}.t-ok{color:var(--ok)}
+.said{color:var(--mute);font-size:13px;margin:0 0 8px}
+ul.facts{margin:6px 0 10px;padding-left:18px}ul.facts li{margin:2px 0}
+.q{border-top:1px dashed var(--line);padding:10px 0 2px}
+.q b{display:block;margin:0 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;background:#fafbfc}
+.opts input{margin:0 6px 0 0}
+.opts label:has(input:checked){border-color:var(--acc);background:#eef2fe}
+.rec{font-size:11px;color:var(--acc);margin-left:4px}
+textarea{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;min-height:34px;resize:vertical}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button{font:inherit;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.primary{background:var(--acc);color:#fff;font-weight:700}.ghost{background:#eef0f4}
+#out{display:none;width:100%;max-width:860px;min-height:160px}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}td,th{border:1px solid var(--line);padding:4px 6px;text-align:left}
+</style></head><body><main>
+<h1>요청 정리 · 항목별 답변</h1>
+<p class="sub">최근 요청을 한곳에 모았습니다. 고를 것은 고르고, 할 말은 칸에 적은 뒤 맨 아래 <b>「답변 복사」</b>를 눌러 채팅에 붙여 넣어 주세요. 고르지 않은 질문은 <b>기본안</b>으로 진행합니다. 기본안은 파란 글씨 「기본」으로 표시했습니다.</p>
+
+<div class="card" data-id="1"><h2><span class="no">1</span>신규 아이템·이벤트 그림 <span class="tag t-ok">작업지시서 전달함</span></h2>
+<p class="said">요청: 「신규 아이템 및 이벤트에 대한 이미지 생성 작업 진행」</p>
+<ul class="facts"><li>ChatGPT 작업지시서는 채팅에 첨부해 드렸습니다. 기본 45장이고, PVP 배지를 넣으면 57장입니다.</li><li>그림은 사용자님이 ChatGPT로 만들고, 받은 그림은 이쪽에서 변환해 게임에 연결합니다. 그림 생성 API는 쓰지 않습니다.</li></ul>
+<div class="q" data-q="이전 지시서에서 안 들어온 13장(숙적 3, 대표 탈락 1, 은퇴 경기 결과 6 등)도 이번에 같이 만들까요?"><b>이전 지시서에서 아직 안 들어온 13장(숙적 3, 대표 탈락 1, 은퇴 경기 결과 6 등)도 이번에 같이 만들까요?</b><div class="opts"><label><input type="radio" name="q1a" value="같이 만든다">같이 만든다</label><label><input type="radio" name="q1a" value="이번엔 뺀다">이번엔 뺀다<span class="rec">기본</span></label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="구단 은퇴식 그림 원본(decisions/ceremony)이 PC의 art-inbox 폴더에 있나요?"><b>구단 은퇴식 그림 원본(decisions/ceremony)이 PC의 art-inbox 폴더에 있나요?</b><div class="opts"><label><input type="radio" name="q1b" value="있다(첨부하겠다)">있다(첨부하겠다)</label><label><input type="radio" name="q1b" value="없다">없다</label><label><input type="radio" name="q1b" value="모르겠다">모르겠다</label></div><textarea placeholder="메모(선택)"></textarea></div>
+</div>
+
+<div class="card" data-id="2"><h2><span class="no">2</span>수비 장면 그림(외야수 포함) <span class="tag t-ok">지시서 1순위 · 19장</span></h2>
+<p class="said">요청: 「수비 성공 이미지가 내야수밖에 없어. 외야수도 만들어. 다이빙캐치, 송구 등등」</p>
+<ul class="facts"><li>지금은 외야수도 내야 흙 위 그림을 봅니다. 성공·실패 그림도 다이빙, 몸으로 막기, 송구 같은 선택과 상관없이 한 장씩뿐입니다.</li><li>새 그림 19장의 구성은 외야 7, 내야 4, 1루 3, 포수 3, 내야 전설 2입니다. 그림이 들어오면 포지션과 선택에 맞게 붙도록 코드도 고칩니다.</li><li>더블플레이, 홈런 강탈, 중계 플레이, 펜스 앞 점프캐치는 게임에 그런 상황 자체가 없어서 그림을 붙일 곳이 없습니다.</li></ul>
+<div class="q" data-q="더블플레이·홈런 강탈·중계 플레이·펜스 점프캐치 같은 새 수비 상황을 게임에 추가하는 기획을 할까요?"><b>더블플레이, 홈런 강탈, 중계 플레이, 펜스 점프캐치 같은 새 수비 상황을 게임에 추가하는 기획을 할까요?</b><div class="opts"><label><input type="radio" name="q2a" value="한다">한다</label><label><input type="radio" name="q2a" value="나중에">나중에<span class="rec">기본</span></label><label><input type="radio" name="q2a" value="안 한다">안 한다</label></div><textarea placeholder="원하는 수비 상황(선택)"></textarea></div>
+<div class="q" data-q="왼손 선수용 수비 그림 7장을 추가할까요? (지금은 모두 오른손)"><b>왼손 선수용 수비 그림 7장을 추가할까요? (지금은 모두 오른손)</b><div class="opts"><label><input type="radio" name="q2b" value="추가">추가</label><label><input type="radio" name="q2b" value="안 함">안 함<span class="rec">기본</span></label></div><textarea placeholder="메모(선택)"></textarea></div>
+</div>
+
+<div class="card" data-id="3"><h2><span class="no">3</span>은퇴식 그림(선택지 4가지, 은퇴사, 마지막 인사, 마지막 미팅, 단체사진) <span class="tag t-ok">지시서 2순위 · 8장</span></h2>
+<p class="said">요청: 「은퇴식 선택지 4가지」 「은퇴사 및 마지막 인사」 「커리어 요약의 은퇴식 이미지(마지막 미팅) 및 은퇴식 단체사진」</p>
+<ul class="facts"><li>「선택지 4가지」는 은퇴사 단계에서 고르는 <b>가족, 팬, 동료, 첫 스승</b>으로 이해했습니다. 지금 전용 그림이 있는 건 성대한 은퇴식의 가족 선택 하나뿐입니다.</li><li>새 그림 구성은 은퇴사 3, 부모님 2, 마지막 인사 2, 단체사진 1입니다. 「마지막 미팅」은 동료 은퇴사에 나오는 장면으로 보았습니다.</li><li>단체사진은 넣을 자리가 아직 없어서 커리어 요약의 은퇴식 카드 맨 끝에 붙이는 안입니다.</li></ul>
+<div class="q" data-q="은퇴식 「선택지 4가지」가 가족·팬·동료·첫 스승이 맞나요?"><b>은퇴식 「선택지 4가지」가 가족, 팬, 동료, 첫 스승이 맞나요?</b><div class="opts"><label><input type="radio" name="q3a" value="맞다">맞다</label><label><input type="radio" name="q3a" value="아니다(아래 적음)">아니다(아래 적음)</label></div><textarea placeholder="다르면 어떤 4가지인지"></textarea></div>
+<div class="q" data-q="단체사진에 가족도 넣을까요?"><b>단체사진에 가족도 넣을까요?</b><div class="opts"><label><input type="radio" name="q3b" value="가족 없이">가족 없이<span class="rec">기본</span></label><label><input type="radio" name="q3b" value="배우자 있으면 가족 판 1장 추가">배우자 있으면 가족 판 1장 추가</label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="은퇴사 그림을 성대한 은퇴식/구단 은퇴식으로 나눌까요? (나누면 +3장)"><b>은퇴사 그림을 성대한 은퇴식과 구단 은퇴식으로 나눌까요? (나누면 3장 추가)</b><div class="opts"><label><input type="radio" name="q3c" value="나눈다">나눈다</label><label><input type="radio" name="q3c" value="하나로">하나로<span class="rec">기본</span></label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="단체사진 위치: 커리어 요약 은퇴식 카드 맨 끝으로 괜찮나요?"><b>단체사진을 커리어 요약 은퇴식 카드 맨 끝에 넣어도 될까요?</b><div class="opts"><label><input type="radio" name="q3d" value="좋다">좋다<span class="rec">기본</span></label><label><input type="radio" name="q3d" value="다른 곳(아래 적음)">다른 곳(아래 적음)</label></div><textarea placeholder="원하는 위치"></textarea></div>
+</div>
+
+<div class="card" data-id="4"><h2><span class="no">4</span>고액 자산 그림과 업적 (0150) <span class="tag t-wait">기획 완료 · 결정 대기</span></h2>
+<p class="said">요청: 「고액자산에 대한 이미지와 업적도 생성」</p>
+<ul class="facts"><li>자산 아이콘 13장과 「모든 걸 가진 선수」 업적 그림 1장을 지시서에 넣었습니다. 지금 자산 카드는 그림을 찾지 않게 되어 있어 연결 코드도 고칩니다.</li><li>자산 종류별 업적 7개를 새로 제안했습니다. 운영 DB 변경은 필요 없습니다. 업적이 늘어난 만큼 수집왕 조건도 7개 늘어납니다.</li><li>구단주 이야기 그림 4장(리틀야구장 개장식, 돔구장 개장식, 구단주 취임, 장학생 데뷔)도 지시서에 들어 있습니다.</li></ul>
+<div class="q" data-q="고액 자산 업적 7개를 전부 넣을까요?"><b>고액 자산 업적 7개를 전부 넣을까요?</b><div class="opts"><label><input type="radio" name="q4a" value="전부">전부<span class="rec">기본</span></label><label><input type="radio" name="q4a" value="일부만(아래 적음)">일부만(아래 적음)</label><label><input type="radio" name="q4a" value="안 넣음">안 넣음</label></div><textarea placeholder="뺄 업적 등"></textarea></div>
+<div class="q" data-q="「비시즌의 왕」 업적을 최고 등급(전설)으로 올릴까요? (전설 그림 +1장)"><b>「비시즌의 왕」 업적을 최고 등급(전설)으로 올릴까요? (전설 그림 1장 추가)</b><div class="opts"><label><input type="radio" name="q4b" value="올린다">올린다</label><label><input type="radio" name="q4b" value="그대로">그대로<span class="rec">기본</span></label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="돔구장·구단주 전설 업적에 구단주 이야기 그림을 같이 써도 될까요? (새로 안 그림)"><b>돔구장, 구단주 전설 업적에 구단주 이야기 그림을 같이 써도 될까요? (새로 그릴 필요 없음)</b><div class="opts"><label><input type="radio" name="q4c" value="같이 쓴다">같이 쓴다<span class="rec">기본</span></label><label><input type="radio" name="q4c" value="따로 그린다">따로 그린다</label></div><textarea placeholder="메모(선택)"></textarea></div>
+</div>
+
+<div class="card" data-id="5"><h2><span class="no">5</span>PVP 업적 (0151) <span class="tag t-wait">기획 완료 · 결정 대기</span></h2>
+<p class="said">요청: 「PVP의 업적도」</p>
+<ul class="facts"><li>지금 PVP에는 업적이 하나도 없습니다. 새 업적 12개를 제안했고, 커리어 업적과는 따로 둡니다.</li><li>업적은 이 기기에 저장해서 운영 DB 변경이 없습니다. 다만 완봉, 끝내기, 홈런 쇼처럼 한 경기에서 생기는 업적까지 다른 기기와 맞추려면 운영 DB 변경이 필요합니다.</li><li>진행하면 배지 그림 12장이 추가됩니다.</li></ul>
+<div class="q" data-q="PVP 업적(12개)을 진행할까요?"><b>PVP 업적(12개)을 진행할까요?</b><div class="opts"><label><input type="radio" name="q5a" value="진행">진행</label><label><input type="radio" name="q5a" value="보류">보류</label></div><textarea placeholder="빼거나 더할 업적(선택)"></textarea></div>
+<div class="q" data-q="PVP 업적 저장 방식"><b>PVP 업적은 어디에 저장할까요?</b><div class="opts"><label><input type="radio" name="q5b" value="이 기기 저장(DB 변경 없음)">이 기기 저장(DB 변경 없음)<span class="rec">기본</span></label><label><input type="radio" name="q5b" value="계정 저장(운영 DB 변경 승인)">계정 저장(운영 DB 변경 승인)</label></div><textarea placeholder="메모(선택)"></textarea></div>
+</div>
+
+<div class="card" data-id="6"><h2><span class="no">6</span>가족 이벤트와 회식 음주운전 (0152) <span class="tag t-wait">기획 완료 · 결정 대기</span></h2>
+<p class="said">요청: 「아이가 태어나면 가정 이벤트 추가. 육아 고충, 아내와의 갈등, 학교에서 싸움, 회식에서 음주운전」</p>
+<table><tr><th>아이 나이</th><th>사건</th></tr>
+<tr><td>0~2세</td><td>잠 못 드는 밤, 육아 분담</td></tr><tr><td>기혼</td><td>부부의 갈등(지금은 사실상 안 나옴 → 갈등이 쌓이면 반드시 나오게)</td></tr>
+<tr><td>7~15세</td><td>학교에서 온 전화(맞은 경우·때린 경우), 운동회 날, 야구하고 싶대요, 친구들이 놀려요</td></tr><tr><td>13~17세</td><td>닫힌 방문, 아이가 본 악성 댓글</td></tr>
+<tr><td>회식 뒤</td><td>대리운전 / 택시 / 직접 운전(음주운전 → 적발 시 70경기 정지, 명성 −20, 광고 해지, 사고 시 시즌 전체 정지)</td></tr></table>
+<div class="q" data-q="배우자 호칭"><b>배우자를 어떻게 부를까요?</b><div class="opts"><label><input type="radio" name="q6a" value="「○○ 씨」 유지">「○○ 씨」 유지<span class="rec">기본</span></label><label><input type="radio" name="q6a" value="「아내」 고정">「아내」 고정</label><label><input type="radio" name="q6a" value="선수 성별 설정 새로 만들기">선수 성별 설정 새로 만들기</label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="음주운전 반복 처벌"><b>음주운전을 반복하면 어디까지 처벌할까요?</b><div class="opts"><label><input type="radio" name="q6b" value="2회 방출·3회 영구 실격">2회 방출, 3회 영구 실격<span class="rec">기본</span></label><label><input type="radio" name="q6b" value="방출까지만">방출까지만</label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="음주운전 시 명예의 전당 감점·영구결번 불가"><b>음주운전을 하면 명예의 전당 감점과 영구결번 불가도 적용할까요?</b><div class="opts"><label><input type="radio" name="q6c" value="그대로">그대로<span class="rec">기본</span></label><label><input type="radio" name="q6c" value="빼기">빼기</label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="가정 사건 빈도(자녀 있는 커리어당 2~4.5번)"><b>가정 사건은 얼마나 자주 나오게 할까요?</b><div class="opts"><label><input type="radio" name="q6d" value="그 정도">자녀 있는 커리어당 2~4.5번<span class="rec">기본</span></label><label><input type="radio" name="q6d" value="더 자주">더 자주</label><label><input type="radio" name="q6d" value="덜 자주">덜 자주</label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="이혼 뒤에도 아이 사건"><b>이혼한 뒤에도 아이 사건이 나오게 할까요?</b><div class="opts"><label><input type="radio" name="q6e" value="안 냄">안 냄<span class="rec">기본</span></label><label><input type="radio" name="q6e" value="낸다(공동 양육)">낸다(공동 양육)</label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="같은 시드 기준값 새로 쓰기(엔진 바뀜, 이어 하기 저장은 그대로)"><b>엔진이 바뀌어서 같은 시드 재현 기준값을 새로 써야 합니다. 새로 써도 될까요? (지금 키우던 선수 저장은 그대로 이어 할 수 있음)</b><div class="opts"><label><input type="radio" name="q6f" value="새로 씀">새로 씀<span class="rec">기본</span></label><label><input type="radio" name="q6f" value="보류">보류</label></div><textarea placeholder="메모(선택)"></textarea></div>
+</div>
+
+<div class="card" data-id="7"><h2><span class="no">7</span>선수 키우는 도중 은퇴 + 예상 점수 (0153) <span class="tag t-run">개발 중(기본안)</span></h2>
+<p class="said">요청: 「선수 키우는 도중 은퇴 기능 추가. 지금 은퇴하면 예상 점수 몇 점인지」</p>
+<ul class="facts"><li>은퇴 기능은 원래 메뉴(☰)에 숨어 있었습니다. 이번에 홈 탭 맨 아래에 「선수 생활 마무리」 카드를 만들고, 거기에 「지금 은퇴하면 N점 · 등급」과 은퇴 버튼을 둡니다.</li><li>예상 점수는 실제 은퇴 뒤 점수와 같습니다. 34명을 시험해 34명 모두 맞았습니다.</li></ul>
+<div class="q" data-q="은퇴 버튼 위치"><b>은퇴 버튼은 어디에 둘까요?</b><div class="opts"><label><input type="radio" name="q7a" value="홈 탭 맨 아래">홈 탭 맨 아래<span class="rec">기본</span></label><label><input type="radio" name="q7a" value="선수 탭 맨 아래">선수 탭 맨 아래</label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="홈 카드에 점수를 늘 보여줄지"><b>홈 카드에 예상 점수를 늘 보여줄까요?</b><div class="opts"><label><input type="radio" name="q7b" value="늘 보임">늘 보임<span class="rec">기본</span></label><label><input type="radio" name="q7b" value="버튼 누른 창에서만">버튼을 눌렀을 때 뜨는 창에서만</label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="시즌 진행 중에도 은퇴 허용(엔진 수정 필요)"><b>시즌이 진행 중일 때도 은퇴할 수 있게 할까요? (경기 엔진까지 고쳐야 함)</b><div class="opts"><label><input type="radio" name="q7c" value="시즌 준비 중에만">시즌 준비 중에만<span class="rec">기본</span></label><label><input type="radio" name="q7c" value="시즌 중에도 허용(별도 작업)">시즌 중에도 허용(별도 작업)</label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="FA·방출 화면 「유니폼을 벗는다」에도 점수 표시"><b>FA·방출 화면의 「유니폼을 벗는다」 선택지에도 예상 점수를 보여줄까요?</b><div class="opts"><label><input type="radio" name="q7d" value="다음에">다음에<span class="rec">기본</span></label><label><input type="radio" name="q7d" value="이번에 같이">이번에 같이</label></div><textarea placeholder="메모(선택)"></textarea></div>
+</div>
+
+<div class="card" data-id="8"><h2><span class="no">8</span>평생의 맞수 고도화 (0154) <span class="tag t-wait">기획 완료 · 결정 대기</span></h2>
+<p class="said">요청: 「평생의 맞수 이벤트 고도화. 너무 아무것도 없는 거 같아」</p>
+<ul class="facts"><li><b>왜 비어 보였나:</b> 플레이어가 고르는 것이 하나도 없습니다. 맞수가 결정적 순간에 나온 적도 0번입니다. 화면은 카드 3곳뿐이고 팬 반응도 0개, 20시즌 가까이 봐도 서로 다른 문구가 11개뿐입니다.</li>
+<li><b>1차에 넣을 것:</b>
+<ul>
+<li>결정적 순간 맞대결: 커리어당 2~4번 나오고, 첫 만남과 프로 첫 맞대결은 반드시 나옵니다.</li>
+<li>비시즌 선택 3종: 맞수 부상·슬럼프 때 위로할지 도발할지, 맞수의 큰 소식, 맞수 은퇴식 초대.</li>
+<li>관계 단계와 문구: 라이벌, 존중, 벗, 앙숙 단계가 있고 단계별 문구 21개와 결말 9개를 넣습니다.</li>
+<li>「전적 자세히」 창과 팬 반응 약 30줄.</li>
+<li>커리어 요약의 「평생의 맞수」 장(명장면 3개), 업적 2개.</li>
+</ul></li>
+<li><b>2차로 미룬 것:</b> 국가대표 한 팀, 드래프트 순번 경쟁, 맞수 트레이드, 해외 진출 경쟁, 내 은퇴식에 맞수 등장.</li>
+<li><b>엔진 영향:</b> 게임의 무작위 결과는 바뀌지 않아서 같은 시드 기준값을 새로 쓰지 않아도 됩니다. 0152 가족 이벤트 다음에 개발하는 것이 안전합니다.</li></ul>
+<div class="q" data-q="맞수 선택지 효과 크기"><b>맞수 선택지 효과를 얼마나 크게 할까요?</b><div class="opts"><label><input type="radio" name="q8a" value="작게(관계 위주)">작게(관계 위주)<span class="rec">기본</span></label><label><input type="radio" name="q8a" value="크게(능력치·사기 영향, 시드 기준값 새로 씀)">크게(능력치·사기에도 영향, 시드 기준값 새로 씀)</label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="맞대결 빈도(커리어당 2~4번)"><b>맞대결은 얼마나 자주 나오게 할까요?</b><div class="opts"><label><input type="radio" name="q8b" value="2~4번">커리어당 2~4번<span class="rec">기본</span></label><label><input type="radio" name="q8b" value="더 자주">더 자주</label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="관계 단계 이름(라이벌·존중·벗·앙숙)"><b>관계 단계 이름을 라이벌, 존중, 벗, 앙숙으로 해도 될까요?</b><div class="opts"><label><input type="radio" name="q8c" value="좋다">좋다<span class="rec">기본</span></label><label><input type="radio" name="q8c" value="바꾼다(아래 적음)">바꾼다(아래 적음)</label></div><textarea placeholder="원하는 이름"></textarea></div>
+<div class="q" data-q="맞수 포지션(나와 반대: 내가 타자면 맞수는 투수)"><b>맞수 포지션을 나와 반대로 할까요? (내가 타자면 맞수는 투수)</b><div class="opts"><label><input type="radio" name="q8d" value="반대">반대<span class="rec">기본</span></label><label><input type="radio" name="q8d" value="같은 포지션">같은 포지션</label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="2차 항목 중 1차로 당길 것"><b>2차로 미룬 것 가운데 1차로 당길 게 있나요? (국가대표 한 팀, 드래프트 경쟁, 트레이드, 해외 진출, 내 은퇴식 등장)</b><textarea placeholder="예: 내 은퇴식에 맞수 등장은 1차로"></textarea></div>
+</div>
+
+<div class="card" data-id="9"><h2><span class="no">9</span>온라인 순위 올릴 때 예상 등수 (0155) <span class="tag t-run">개발 중(기본안)</span></h2>
+<p class="said">요청: 「온라인 순위 올릴 시 예상 몇 등인지 옆에」</p>
+<ul class="facts"><li>올리기 버튼 옆에 「예상 N위」를 보여줍니다. 운영 DB 변경 없이 50위 밖도 정확한 등수가 나옵니다(공개 순위 읽기 권한이 있는 것을 확인했습니다).</li><li>내 기록을 이미 올렸다면 「내 최고 기록 경신(지금 N위)」처럼 비교해서 보여줍니다.</li></ul>
+<div class="q" data-q="타격·투구 순위 예상까지(운영 DB 함수 필요)"><b>타격, 투구 순위의 예상 등수도 보여줄까요? (운영 DB 함수 추가 필요)</b><div class="opts"><label><input type="radio" name="q9a" value="종합만">종합만<span class="rec">기본</span></label><label><input type="radio" name="q9a" value="타격·투구도(DB 변경 승인)">타격·투구도(DB 변경 승인)</label></div><textarea placeholder="메모(선택)"></textarea></div>
+<div class="q" data-q="로그인 안 해도 예상 등수 보이기"><b>로그인하지 않아도 예상 등수를 보여줄까요?</b><div class="opts"><label><input type="radio" name="q9b" value="보임">보임<span class="rec">기본</span></label><label><input type="radio" name="q9b" value="로그인 때만">로그인했을 때만</label></div><textarea placeholder="메모(선택)"></textarea></div>
+</div>
+
+<div class="card" data-id="10"><h2><span class="no">10</span>PVP 팀 로고 그림 (0148 이후) <span class="tag t-wait">답 대기</span></h2>
+<p class="said">0148 팀 꾸미기는 운영에 배포했습니다. 앞서 「이미지는 전부 GPT한테 시킬 거야」라고 하신 부분을 확인하는 질문입니다.</p>
+<div class="q" data-q="팀 로고(틀·무늬·글자)도 GPT 그림으로 바꿀까요?"><b>팀 로고(틀, 무늬, 글자)도 GPT 그림으로 바꿀까요?</b><div class="opts"><label><input type="radio" name="q10a" value="GPT 그림으로 바꿈">GPT 그림으로 바꿈</label><label><input type="radio" name="q10a" value="지금 도트 로고 유지">지금 도트 로고 유지<span class="rec">기본</span></label></div><textarea placeholder="메모(선택)"></textarea></div>
+</div>
+
+<div class="card"><h2>그 밖에 하고 싶은 말</h2><textarea id="etc" placeholder="추가 요청, 순서 바꾸기 등"></textarea></div>
+</main>
+<div class="bar"><button class="primary" id="copy">답변 복사</button><button class="ghost" id="show">답변 미리 보기</button><textarea id="out" readonly></textarea></div>
+<script>
+function build(){
+  const lines=['[요청 정리 답변]'];
+  document.querySelectorAll('.card[data-id]').forEach(c=>{
+    const head=c.querySelector('h2').childNodes[1].textContent.trim();
+    const qs=[...c.querySelectorAll('.q')].map(q=>{
+      const r=q.querySelector('input:checked'); const t=(q.querySelector('textarea')||{}).value||'';
+      if(!r && !t.trim()) return null;
+      return '  - '+q.dataset.q+' → '+(r?r.value:'(선택 없음)')+(t.trim()?' / '+t.trim():'');
+    }).filter(Boolean);
+    if(qs.length){lines.push(c.dataset.id+'. '+head);lines.push(...qs);}
+  });
+  const e=document.getElementById('etc').value.trim(); if(e) lines.push('기타: '+e);
+  lines.push('(고르지 않은 항목은 기본안)');
+  return lines.join('\n');
+}
+document.getElementById('show').onclick=()=>{const o=document.getElementById('out');o.value=build();o.style.display='block';};
+document.getElementById('copy').onclick=async()=>{const s=build();const o=document.getElementById('out');o.value=s;o.style.display='block';
+  try{await navigator.clipboard.writeText(s);document.getElementById('copy').textContent='복사됨 ✓';}catch(e){o.select();document.execCommand('copy');document.getElementById('copy').textContent='복사됨(직접 확인)';}
+  setTimeout(()=>document.getElementById('copy').textContent='답변 복사',2000);};
+</script></body></html>
